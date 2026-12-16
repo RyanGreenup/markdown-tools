@@ -29,17 +29,21 @@ With lazy.nvim:
 
 ## Usage
 
-| Command                        | Result                                                    |
-| ------------------------------ | --------------------------------------------------------- |
-| `:ViteNavigator toggle`        | Starts a server and follows it, or stops it               |
-| `:ViteNavigator toggle_attach` | Follows a server that you started, or stops following it  |
-| `:ViteNavigator start`         | Starts the server, and follows the buffers that you enter |
-| `:ViteNavigator attach`        | Asks for the URL of a running server, and follows it      |
-| `:ViteNavigator stop`          | Stops the server, or stops following one that you started |
-| `:ViteNavigator open`          | Opens the app in the browser                              |
+| Key          | Command                        | Result                                                    |
+| ------------ | ------------------------------ | --------------------------------------------------------- |
+| `<leader>mV` | `:ViteNavigator toggle`        | Starts a server and follows it, or stops it               |
+| `<leader>mv` | `:ViteNavigator toggle_attach` | Follows a server that you started, or stops following it  |
+|              | `:ViteNavigator start`         | Starts the server, and follows the buffers that you enter |
+|              | `:ViteNavigator attach`        | Asks for the URL of a running server, and follows it      |
+|              | `:ViteNavigator stop`          | Stops the server, or stops following one that you started |
+|              | `:ViteNavigator open`          | Opens the app in the browser                              |
 
 There is one server for each Vite app. A server that the plugin starts listens
 on a port that the system chose, and stops when Neovim exits.
+
+To use a server that you started yourself, such as `pnpm dev`, press
+`<leader>mv` and give the URL of the app, such as `http://localhost:5173/`. The
+plugin checks that the route API answers there. It never stops such a server.
 
 ## Configuration
 
@@ -56,6 +60,8 @@ require("vite-navigator").setup({
   autostart = false,
   -- What the prompt for the URL of a running server suggests.
   attach_url = "http://localhost:5173/",
+  -- The key of each action. `false` maps none.
+  keys = { toggle_attach = "<leader>mv", toggle = "<leader>mV" },
 })
 ```
 

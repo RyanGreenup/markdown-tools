@@ -20,6 +20,7 @@ end
 ---@param opts? vite-navigator.Config
 function M.setup(opts)
   local options = require("vite-navigator.config").setup(opts)
+  require("vite-navigator.keymaps").apply(options.keys)
   require("vite-navigator.autostart").apply(options.autostart)
 end
 

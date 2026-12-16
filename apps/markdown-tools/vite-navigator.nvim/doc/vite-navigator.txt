@@ -52,6 +52,11 @@ The plugin works without a call to `setup()`. Call it to change a default: >lua
     autostart = false,
     -- What the prompt of `:ViteNavigator attach` suggests.
     attach_url = "http://localhost:5173/",
+    -- The key of each action. `false` maps none.
+    keys = {
+      toggle_attach = "<leader>mv",
+      toggle = "<leader>mV",
+    },
   })
 <
 With `autostart`, each app is started once in a session. A server that you
@@ -79,16 +84,22 @@ Every server that the plugin started stops when Neovim exits.
 ==============================================================================
 5. MAPPINGS                                          *vite-navigator-mappings*
 
-The plugin maps no keys. Map these yourself: >lua
+These keys are mapped in normal mode. Change them with `keys` in
+|vite-navigator-setup|.
 
-  vim.keymap.set("n", "<leader>vt", "<Plug>(ViteNavigatorToggle)")
-  vim.keymap.set("n", "<leader>vo", "<Plug>(ViteNavigatorOpen)")
-<
+<leader>mv    Follow a server that you started (`toggle_attach`).
+<leader>mV    Start a server and follow it (`toggle`).
+
+The keys run these mappings, which you can also map yourself:
+
+                                            *<Plug>(ViteNavigatorToggleAttach)*
+<Plug>(ViteNavigatorToggleAttach)    The same as `:ViteNavigator toggle_attach`.
+
                                                   *<Plug>(ViteNavigatorToggle)*
-<Plug>(ViteNavigatorToggle)    The same as `:ViteNavigator toggle`.
+<Plug>(ViteNavigatorToggle)          The same as `:ViteNavigator toggle`.
 
                                                     *<Plug>(ViteNavigatorOpen)*
-<Plug>(ViteNavigatorOpen)      The same as `:ViteNavigator open`.
+<Plug>(ViteNavigatorOpen)            The same as `:ViteNavigator open`.
 
 ==============================================================================
 6. LUA API                                                *vite-navigator-api*

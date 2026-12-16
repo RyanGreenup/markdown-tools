@@ -224,6 +224,21 @@ T["attach"]["is undone by its toggle, which leaves the server alone"] = function
   eq(child.lua_get([[pcall(vim.api.nvim_get_autocmds, { group = "ViteNavigator" })]]), false)
 end
 
+T["keys"] = new_set()
+
+T["keys"]["are mapped by default"] = function()
+  eq(child.fn.maparg("\\mv", "n"), "<Plug>(ViteNavigatorToggleAttach)")
+  eq(child.fn.maparg("\\mV", "n"), "<Plug>(ViteNavigatorToggle)")
+end
+
+T["keys"]["can be moved or turned off"] = function()
+  child.lua([[require("vite-navigator").setup({ keys = { toggle_attach = false, toggle = "gV" } })]])
+
+  eq(child.fn.maparg("\\mv", "n"), "")
+  eq(child.fn.maparg("\\mV", "n"), "")
+  eq(child.fn.maparg("gV", "n"), "<Plug>(ViteNavigatorToggle)")
+end
+
 T["autostart"] = new_set()
 
 T["autostart"]["starts the server of an app once"] = function()

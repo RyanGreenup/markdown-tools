@@ -25,6 +25,10 @@ vim.keymap.set("n", "<Plug>(ViteNavigatorToggle)", function()
   require("vite-navigator").toggle()
 end, { desc = "Toggle the Vite server that follows this buffer" })
 
+vim.keymap.set("n", "<Plug>(ViteNavigatorToggleAttach)", function()
+  require("vite-navigator").toggle_attach()
+end, { desc = "Follow a running Vite server, or stop following it" })
+
 vim.keymap.set("n", "<Plug>(ViteNavigatorOpen)", function()
   require("vite-navigator").open()
 end, { desc = "Open the Vite app of this buffer in the browser" })
