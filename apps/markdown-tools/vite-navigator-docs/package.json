@@ -1,0 +1,27 @@
+{
+  "name": "@ryangreenup/vite-navigator-docs",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Starlight site that serves as a playground for vite-navigator",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "serve": "vite-navigator-cli serve",
+    "format": "oxfmt -c node_modules/@ryangreenup/oxlint-config/oxfmt.json --write .",
+    "lint": "oxlint . && oxfmt -c node_modules/@ryangreenup/oxlint-config/oxfmt.json --check .",
+    "fix": "oxlint --fix --fix-suggestions ."
+  },
+  "dependencies": {
+    "@astrojs/starlight": "catalog:",
+    "@ryangreenup/vite-navigator": "workspace:*",
+    "astro": "catalog:",
+    "sharp": "catalog:"
+  },
+  "devDependencies": {
+    "@ryangreenup/oxlint-config": "workspace:*",
+    "@ryangreenup/vite-navigator-cli": "workspace:*",
+    "oxfmt": "catalog:",
+    "oxlint": "catalog:"
+  }
+}

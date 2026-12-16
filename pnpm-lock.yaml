@@ -627,6 +627,34 @@ importers:
         specifier: 'catalog:'
         version: 5.1.2(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@30.1.3(@noble/hashes@1.8.2))(vite@8.4.3(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
 
+  apps/markdown-tools/vite-navigator-docs:
+    dependencies:
+      '@astrojs/starlight':
+        specifier: 'catalog:'
+        version: 0.43.3(astro@7.5.1(@types/node@26.6.12)(@typescript-eslint/types@8.76.0)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(supports-color@7.2.0)(typescript@6.0.3)
+      '@ryangreenup/vite-navigator':
+        specifier: workspace:*
+        version: link:../vite-navigator
+      astro:
+        specifier: 'catalog:'
+        version: 7.5.1(@types/node@26.6.12)(@typescript-eslint/types@8.76.0)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
+      sharp:
+        specifier: 'catalog:'
+        version: 0.35.6(@types/node@26.6.12)
+    devDependencies:
+      '@ryangreenup/oxlint-config':
+        specifier: workspace:*
+        version: link:../../../packages/oxlint-config
+      '@ryangreenup/vite-navigator-cli':
+        specifier: workspace:*
+        version: link:../vite-navigator-cli
+      oxfmt:
+        specifier: 'catalog:'
+        version: 0.72.0
+      oxlint:
+        specifier: 'catalog:'
+        version: 1.98.0(oxlint-tsgolint@7.0.2009)
+
   packages/eslint_config:
     dependencies:
       '@antfu/eslint-config':
