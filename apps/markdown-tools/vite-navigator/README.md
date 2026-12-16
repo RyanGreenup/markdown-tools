@@ -21,10 +21,37 @@ export default defineConfig({
 });
 ```
 
-| Option      | Default       | Meaning                                                   |
-| ----------- | ------------- | --------------------------------------------------------- |
-| `routesDir` | `src/routes`  | Route directory, relative to the Vite root.               |
-| `app`       | `src/App.tsx` | App module that receives the page listener (see "Pages"). |
+| Option       | Default              | Meaning                                                   |
+| ------------ | -------------------- | --------------------------------------------------------- |
+| `routesDir`  | `src/routes`         | Route directory, relative to the Vite root.               |
+| `extensions` | `js jsx ts tsx tsrx` | Extensions of the route files, without a dot.             |
+| `app`        | `src/App.tsx`        | App module that receives the page listener (see "Pages"). |
+
+## Astro
+
+For an Astro site, use the integration, not the Vite plugin:
+
+```js
+// astro.config.mjs
+import starlight from "@astrojs/starlight";
+import { astroNavigator } from "@ryangreenup/vite-navigator/astro";
+import { defineConfig } from "astro/config";
+
+export default defineConfig({
+  integrations: [astroNavigator(), starlight({ title: "Docs" })],
+});
+```
+
+The integration is active for `astro dev` only. It serves the same API, adds the
+page listener to every page, and reports the port when Astro listens.
+
+The defaults fit Starlight: the routes are the `md` and `mdx` files of
+`src/content/docs`. For the pages of Astro itself, pass
+`{ routesDir: "src/pages", extensions: ["astro", "md", "mdx"] }`. The options
+are those of the plugin, without `app`.
+
+The route of a file comes from its path. A page that sets `slug` in its
+frontmatter has another URL, so the API sends the browser to the wrong page.
 
 ## The port
 

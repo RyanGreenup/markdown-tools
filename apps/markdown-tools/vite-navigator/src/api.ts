@@ -24,8 +24,8 @@ type Server = PreviewServer | ViteDevServer;
 interface ApiInput {
   /** Where the routes are. */
   location: Readonly<RouteLocation>;
-  /** The server that serves the pages. */
-  server: Pick<Server, "resolvedUrls">;
+  /** Reads the origin of the server that serves the pages. It is empty until the server listens. */
+  origin: () => string;
 }
 
 /** The query of a request that names one route. */
@@ -45,18 +45,14 @@ const TARGET_OPERATIONS = new Set(["getHtml", "navigate"]);
 /**
  * Fetch a page from the server itself.
  *
- * @param server - The server that serves the page.
+ * @param origin - The origin of the server that serves the page.
  * @param href - The path of the page, with the Vite `base` in front.
  * @returns The response of the server.
  * @throws {ApiError} 502 or 503 when the server cannot be reached.
  */
-const fetchPage = async (
-  server: ApiInput["server"],
-  href: string,
-): Promise<Response> => {
+const fetchPage = async (origin: string, href: string): Promise<Response> => {
   // Use the address of the server, never the Host header of the request.
-  const [origin] = server.resolvedUrls?.local ?? [];
-  if (origin === undefined) {
+  if (origin === "") {
     throw apiError({
       code: "not_listening",
       message: "The server has no local URL yet",
@@ -249,7 +245,7 @@ const addEvents = (
 const createApi = async (
   input: Readonly<ApiInput>,
 ): Promise<FastifyInstance> => {
-  const { location, server } = input;
+  const { location, origin } = input;
   const app = fastify();
   answerErrors(app);
   refuseCrossSite(app);
@@ -266,7 +262,7 @@ const createApi = async (
         location,
         new URLSearchParams(request.query),
       );
-      const page = await fetchPage(server, to.href);
+      const page = await fetchPage(origin(), to.href);
 
       return reply
         .code(page.status)
@@ -288,9 +284,8 @@ const createApi = async (
  */
 const createOpenApiDocument = async (): Promise<object> => {
   const app = await createApi({
-    location: { base: "/", root: "", routesDir: "" },
-    // oxlint-disable-next-line unicorn/no-null -- Vite reports a server that is not listening with `null`
-    server: { resolvedUrls: null },
+    location: { base: "/", extensions: [], root: "", routesDir: "" },
+    origin: () => "",
   });
 
   return app.swagger();

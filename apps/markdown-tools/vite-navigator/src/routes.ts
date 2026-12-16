@@ -1,5 +1,4 @@
 import { PageFileSystemRouter } from "filesystem-routing";
-import { DEFAULT_EXTENSIONS } from "filesystem-routing/vite";
 import path from "node:path";
 import { normalizePath } from "vite";
 
@@ -20,6 +19,8 @@ interface NavigatorRoute {
 interface RouteLocation {
   /** The Vite `base`, which starts and ends with a slash. */
   base: string;
+  /** Extensions of the route files, without a dot. */
+  extensions: readonly string[];
   /** The Vite root, as an absolute path. */
   root: string;
   /** Route directory, relative to the root. */
@@ -46,7 +47,7 @@ const scanRoutes = async (
 ): Promise<NavigatorRoute[]> => {
   const router = new PageFileSystemRouter({
     dir: path.resolve(location.root, location.routesDir),
-    extensions: DEFAULT_EXTENSIONS,
+    extensions: [...location.extensions],
   });
   const entries = await router.getRoutes();
 

@@ -279,6 +279,39 @@ describe("viteNavigator", () => {
     });
   });
 
+  describe("the route files", () => {
+    it("can have other extensions and another directory", async () => {
+      const root = path.join(started.root, "site");
+      await mkdir(path.join(root, "content/guides"), { recursive: true });
+      await writeFile(path.join(root, "content/index.mdx"), "# Home\n");
+      await writeFile(path.join(root, "content/guides/intro.md"), "# Intro\n");
+      await writeFile(path.join(root, "content/guides/skipped.js"), PAGE);
+      const server = await createServer({
+        configFile: false,
+        logLevel: "silent",
+        plugins: [
+          viteNavigator({ extensions: ["md", "mdx"], routesDir: "content" }),
+        ],
+        root,
+        server: { port: 0 },
+      });
+      await server.listen();
+      devServers.push(server);
+      const response = await fetch(`${localUrl(server)}__routes`);
+
+      await expect(response.json()).resolves.toStrictEqual({
+        routes: [
+          {
+            file: "content/guides/intro.md",
+            params: [],
+            path: "/guides/intro",
+          },
+          { file: "content/index.mdx", params: [], path: "/" },
+        ],
+      });
+    });
+  });
+
   describe("the route API of the preview server", () => {
     it("serves the API below the base, and puts the base in each href", async () => {
       const origin = started.previewOrigin;

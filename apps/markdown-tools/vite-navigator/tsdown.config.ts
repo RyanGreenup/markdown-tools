@@ -4,6 +4,6 @@ export default defineConfig({
   dts: {
     generator: "tsgo",
   },
-  entry: ["src/index.ts"],
+  entry: ["src/index.ts", "src/astro.ts"],
   exports: true,
 });

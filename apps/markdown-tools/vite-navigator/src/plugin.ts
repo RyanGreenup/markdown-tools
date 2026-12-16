@@ -1,5 +1,6 @@
 import type { Plugin } from "vite";
 
+import { DEFAULT_EXTENSIONS } from "filesystem-routing/vite";
 import path from "node:path";
 import { normalizePath } from "vite";
 
@@ -18,6 +19,8 @@ interface NavigatorUrls {
 interface ViteNavigatorOptions {
   /** App module that receives the page listener, relative to the Vite root. Defaults to `src/App.tsx`. */
   app?: string;
+  /** Extensions of the route files, without a dot. Defaults to `js`, `jsx`, `ts`, `tsx`, and `tsrx`. */
+  extensions?: readonly string[];
   /**
    * Called when the server listens, which is when its port is known. Defaults
    * to `tellParent`.
@@ -27,14 +30,35 @@ interface ViteNavigatorOptions {
   routesDir?: string;
 }
 
-/** Appended to the app module: obeys the events that the server pushes. */
-const CLIENT = `
-if (!import.meta.env.SSR && !window.__viteNavigator) {
-  const events = (window.__viteNavigator = new EventSource(import.meta.env.BASE_URL + "__routes/events"));
+/** A route API, and the way to tell it where its server listens. */
+interface Navigator {
+  /**
+   * Report the origin of the server, such as `http://localhost:5173`.
+   *
+   * The plugin calls this itself for a server that Vite owns. Call it for a
+   * server in middleware mode, whose HTTP server the plugin cannot see.
+   */
+  listening: (origin: string) => void;
+  /** The Vite plugin that serves the route API. */
+  plugin: Plugin;
+}
+
+/**
+ * Write the script that obeys the events that the server pushes.
+ *
+ * @param eventsUrl - A JavaScript expression for the URL of the event stream.
+ * @returns The script, which is safe to run more than once in a page.
+ */
+const pageListener = (eventsUrl: string): string => `
+if (typeof window !== "undefined" && !window.__viteNavigator) {
+  const events = (window.__viteNavigator = new EventSource(${eventsUrl}));
   events.addEventListener("navigate", (e) => location.assign(JSON.parse(e.data).href));
   events.addEventListener("reload", () => location.reload());
 }
 `;
+
+/** Appended to the app module. */
+const CLIENT = pageListener('import.meta.env.BASE_URL + "__routes/events"');
 
 /**
  * Send the URLs to the process that spawned this one with an IPC channel.
@@ -52,6 +76,79 @@ const tellParent = (urls: Readonly<NavigatorUrls>): void => {
     // oxlint-disable-next-line unicorn/no-process-exit, node/no-process-exit -- the parent that owns this server is gone, and nothing else can stop it
     process.exit();
   });
+};
+
+/**
+ * Build the Vite plugin, with a way to report where its server listens.
+ *
+ * @param options - Where the routes and the app module are.
+ * @returns The plugin and its `listening` function.
+ */
+const createNavigator = (
+  options: Readonly<ViteNavigatorOptions> = {},
+): Navigator => {
+  const {
+    app = "src/App.tsx",
+    extensions = DEFAULT_EXTENSIONS,
+    onListening = tellParent,
+    routesDir = "src/routes",
+  } = options;
+  /** Reports the origin of the server that was configured last. */
+  const latest: { listening?: (origin: string) => void } = {};
+
+  const serve = async (vite: Server, https: boolean): Promise<void> => {
+    const { base, root } = vite.config;
+    // Each server has its own origin: one plugin can serve dev and preview.
+    const server = { origin: "" };
+    const listening = (origin: string): void => {
+      server.origin = origin;
+      const pageUrl = origin + base;
+      onListening({ apiUrl: `${pageUrl}__routes`, pageUrl });
+    };
+    latest.listening = listening;
+    const api = await createApi({
+      location: { base, extensions, root, routesDir },
+      origin: () => server.origin,
+    });
+    // Plugin middlewares run before Vite strips `base`, so mount below it.
+    // Connect strips the mount path, so Fastify routes the rest of the URL.
+    vite.middlewares.use(`${base}__routes`, (request, response) => {
+      api.routing(request, response);
+    });
+    // The port is only known once the server listens, after this hook.
+    vite.httpServer?.once("listening", () => {
+      const address = vite.httpServer?.address();
+      if (typeof address === "object" && address !== null) {
+        const scheme = https ? "https" : "http";
+        listening(`${scheme}://localhost:${String(address.port)}`);
+      }
+    });
+  };
+
+  const plugin: Plugin = {
+    configurePreviewServer: async (vite) => {
+      await serve(vite, vite.config.preview.https !== undefined);
+    },
+    configureServer: async (vite) => {
+      await serve(vite, vite.config.server.https !== undefined);
+    },
+    name: "vite-navigator",
+    transform(code, id) {
+      const { root } = this.environment.config;
+
+      return id === normalizePath(path.resolve(root, app))
+        ? // oxlint-disable-next-line unicorn/no-null -- a `null` map tells Vite that the mappings are unchanged
+          { code: code + CLIENT, map: null }
+        : undefined;
+    },
+  };
+
+  return {
+    listening: (origin) => {
+      latest.listening?.(origin);
+    },
+    plugin,
+  };
 };
 
 /**
@@ -77,55 +174,8 @@ const tellParent = (urls: Readonly<NavigatorUrls>): void => {
  * @param options - Where the routes and the app module are.
  * @returns The Vite plugin.
  */
-const viteNavigator = (
-  options: Readonly<ViteNavigatorOptions> = {},
-): Plugin => {
-  const {
-    app = "src/App.tsx",
-    onListening = tellParent,
-    routesDir = "src/routes",
-  } = options;
+const viteNavigator = (options: Readonly<ViteNavigatorOptions> = {}): Plugin =>
+  createNavigator(options).plugin;
 
-  const serve = async (server: Server, https: boolean): Promise<void> => {
-    const { base, root } = server.config;
-    const api = await createApi({
-      location: { base, root, routesDir },
-      server,
-    });
-    // Plugin middlewares run before Vite strips `base`, so mount below it.
-    // Connect strips the mount path, so Fastify routes the rest of the URL.
-    server.middlewares.use(`${base}__routes`, (request, response) => {
-      api.routing(request, response);
-    });
-    // The port is only known once the server listens, after this hook.
-    server.httpServer?.once("listening", () => {
-      const address = server.httpServer?.address();
-      if (typeof address === "object" && address !== null) {
-        const scheme = https ? "https" : "http";
-        const pageUrl = `${scheme}://localhost:${String(address.port)}${base}`;
-        onListening({ apiUrl: `${pageUrl}__routes`, pageUrl });
-      }
-    });
-  };
-
-  return {
-    configurePreviewServer: async (server) => {
-      await serve(server, server.config.preview.https !== undefined);
-    },
-    configureServer: async (server) => {
-      await serve(server, server.config.server.https !== undefined);
-    },
-    name: "vite-navigator",
-    transform(code, id) {
-      const { root } = this.environment.config;
-
-      return id === normalizePath(path.resolve(root, app))
-        ? // oxlint-disable-next-line unicorn/no-null -- a `null` map tells Vite that the mappings are unchanged
-          { code: code + CLIENT, map: null }
-        : undefined;
-    },
-  };
-};
-
-export { viteNavigator };
-export type { NavigatorUrls, ViteNavigatorOptions };
+export { createNavigator, pageListener, viteNavigator };
+export type { Navigator, NavigatorUrls, ViteNavigatorOptions };
