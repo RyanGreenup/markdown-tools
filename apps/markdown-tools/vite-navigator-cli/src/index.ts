@@ -12,6 +12,10 @@ import {
   NavigatorApiError,
 } from "@ryangreenup/vite-navigator-client";
 import { defineCommand, runMain } from "citty";
+import { spawn } from "node:child_process";
+import { once } from "node:events";
+import { createRequire } from "node:module";
+import path from "node:path";
 
 const ARG_START_INDEX = 2;
 
@@ -158,6 +162,59 @@ const reload = defineCommand({
   },
 });
 
+const serve = defineCommand({
+  args: {
+    port: {
+      default: "0",
+      description:
+        "Port to listen on. The default, 0, lets the system choose a free port.",
+      type: "string",
+    },
+    preview: {
+      default: false,
+      description: "Serve the built app with `vite preview`.",
+      type: "boolean",
+    },
+    root: {
+      description: "Root of the Vite app. Defaults to the working directory.",
+      required: false,
+      type: "positional",
+    },
+  } as const,
+  meta: {
+    description:
+      "Start the Vite of the app, and print the URLs of the server as one line of JSON. The Vite config must use the vite-navigator plugin.",
+    name: "serve",
+  },
+  run: async ({ args }) => {
+    const root = path.resolve(args.root ?? ".");
+    // Run the Vite that the app installed, not one of this package.
+    const vite = createRequire(path.join(root, "package.json")).resolve(
+      "vite/package.json",
+    );
+    const child = spawn(
+      process.execPath,
+      [
+        path.join(vite, "../bin/vite.js"),
+        ...(args.preview ? ["preview"] : []),
+        root,
+        "--port",
+        args.port,
+        "--strictPort",
+      ],
+      // Stdout is for the URLs only, so the output of Vite goes to stderr.
+      // Over the IPC channel, the plugin sends the URLs once Vite listens.
+      { stdio: ["inherit", process.stderr, "inherit", "ipc"] },
+    );
+    child.once("message", (urls) => {
+      console.log(JSON.stringify(urls));
+    });
+    const closed: unknown[] = await once(child, "close");
+    // A child that a signal ended has no exit code.
+    process.exitCode = typeof closed[0] === "number" ? closed[0] : 1;
+  },
+});
+
 /**
  * Configure the CLI and its subcommands.
  *
@@ -171,7 +228,7 @@ const createCliCommand = (): CommandDef =>
       name: "vite-navigator",
       version: "0.0.1",
     },
-    subCommands: { html, navigate, reload, routes },
+    subCommands: { html, navigate, reload, routes, serve },
   });
 
 /**

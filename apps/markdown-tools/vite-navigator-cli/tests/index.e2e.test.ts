@@ -1,13 +1,11 @@
-import type { ViteDevServer } from "vite";
+import type { ChildProcess } from "node:child_process";
 
-import { viteNavigator } from "@ryangreenup/vite-navigator";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
 import path from "node:path";
+import { createInterface } from "node:readline";
 import { text } from "node:stream/consumers";
-import { createServer } from "vite";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 vi.setConfig({ testTimeout: 20_000 });
@@ -20,12 +18,26 @@ const FILES: Readonly<Record<string, string>> = {
   "src/App.js": "export default function App() { return null; }\n",
   "src/routes/index.js": PAGE,
   "src/routes/users/[id].js": PAGE,
+  "vite.config.js": [
+    'import { viteNavigator } from "@ryangreenup/vite-navigator";',
+    'export default { plugins: [viteNavigator({ app: "src/App.js" })] };',
+    "",
+  ].join("\n"),
 };
 
+/**
+ * Where the app of the tests goes. It is inside this package, so that the app
+ * finds Vite and the plugin in the `node_modules` of this package.
+ */
+const APPS = path.join(import.meta.dirname, "../node_modules/.e2e");
+
 /** What the hooks started. The tests read it after `beforeAll` has run. */
-const started: { root: string; servers: ViteDevServer[]; url: string } = {
+const started = {
+  /** The first line that `serve` printed. */
+  line: "",
   root: "",
-  servers: [],
+  servers: new Array<ChildProcess>(),
+  /** URL of the route API, from that line. */
   url: "",
 };
 
@@ -37,10 +49,7 @@ interface Outcome {
 }
 
 /**
- * Run the built CLI against the server that the hooks started.
- *
- * The server runs in this process, so the CLI must not block it: a
- * synchronous spawn would stop the server from answering.
+ * Run the built CLI until it exits.
  *
  * @param args - The subcommand and its args.
  * @returns The exit code and the output of the CLI.
@@ -74,34 +83,41 @@ const request = async (args: readonly string[]): Promise<Outcome> => {
 
 describe("cli", () => {
   beforeAll(async () => {
-    const root = await mkdtemp(path.join(tmpdir(), "vite-navigator-cli-"));
+    await mkdir(APPS, { recursive: true });
+    const root = await mkdtemp(path.join(APPS, "app-"));
     await Promise.all(
       Object.entries(FILES).map(async ([file, content]) => {
         await mkdir(path.dirname(path.join(root, file)), { recursive: true });
         await writeFile(path.join(root, file), content);
       }),
     );
-    const server = await createServer({
-      configFile: false,
-      logLevel: "silent",
-      plugins: [viteNavigator({ app: "src/App.js" })],
-      root,
-      server: { port: 0 },
-    });
-    await server.listen();
-    const [origin] = server.resolvedUrls?.local ?? [];
+    // No port is given, so Vite listens on one that the system chose.
+    const server = spawn(
+      process.execPath,
+      ["./dist/index.mjs", "serve", root],
+      {
+        stdio: ["ignore", "pipe", "ignore"],
+      },
+    );
+    const lines: unknown[] = await once(createInterface(server.stdout), "line");
+    const line = String(lines[0]);
+    started.line = line;
     started.root = root;
     started.servers.push(server);
-    started.url = `${origin ?? ""}__routes`;
+    started.url = /"apiUrl":"(?<url>[^"]+)"/u.exec(line)?.groups?.["url"] ?? "";
   });
 
   afterAll(async () => {
-    await Promise.all(
-      started.servers.map(async (server) => {
-        await server.close();
-      }),
-    );
+    for (const server of started.servers) {
+      server.kill("SIGKILL");
+    }
     await rm(started.root, { force: true, recursive: true });
+  });
+
+  it("prints the URLs of the server that `serve` started", () => {
+    expect(started.line).toMatch(
+      /^\{"apiUrl":"http:\/\/localhost:(?<port>\d+)\/__routes","pageUrl":"http:\/\/localhost:\k<port>\/"\}$/u,
+    );
   });
 
   it("lists the routes as JSON", async () => {
@@ -201,4 +217,15 @@ describe("cli", () => {
       expect(stdout).toContain("vite-navigator");
     },
   );
+
+  it("stops Vite when `serve` is killed", async () => {
+    for (const server of started.servers) {
+      // SIGKILL gives `serve` no chance to stop Vite itself.
+      server.kill("SIGKILL");
+    }
+
+    await vi.waitFor(async () => {
+      await expect(fetch(started.url)).rejects.toThrow("fetch failed");
+    });
+  });
 });

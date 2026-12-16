@@ -22,5 +22,34 @@ vite-navigator reload
 | `navigate` | Sends every open page to a route                   |
 | `html`     | Prints the HTML that the server sends for a route  |
 | `reload`   | Fully reloads every open page                      |
+| `serve`    | Starts the Vite of the app, and prints its URLs    |
+
+These commands take `--url`, the URL of the route API. The default is
+`http://localhost:5173/__routes`.
+
+## Serve
+
+`serve [root]` starts the Vite that the app installed. The Vite config of the
+app must use the `vite-navigator` plugin. Vite listens on a port that the system
+chose, unless you pass `--port`. `--preview` serves the built app.
+
+When Vite listens, `serve` prints one line of JSON to stdout, and nothing else:
+
+```json
+{
+  "apiUrl": "http://localhost:40123/__routes",
+  "pageUrl": "http://localhost:40123/"
+}
+```
+
+The output of Vite goes to stderr. Read the line, then pass `apiUrl` to the
+other commands as `--url`, or to `createNavigatorClient` as `baseUrl`:
+
+```sh
+vite-navigator serve > urls.json &
+vite-navigator reload --url "$(jq -r .apiUrl urls.json)"
+```
+
+Vite stops when `serve` stops, even when `serve` is killed.
 
 `vite-navigator complete <shell>` prints a completion script.
