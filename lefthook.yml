@@ -4,7 +4,8 @@ glob_matcher: doublestar
 
 pre-commit:
   piped: true
-  exclude: ["**/.codemap/**"]
+  # Test fixtures are compared byte for byte, so no job may rewrite them.
+  exclude: ["**/.codemap/**", "**/tests/fixtures/**"]
   jobs:
     - name: whitespace
       run: git diff --cached --check -- ':(exclude,glob)**/.codemap/**'
