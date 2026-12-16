@@ -1,0 +1,333 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "description": "List, navigate to, render, and reload the file-system routes of a Vite app. The endpoints are under `<base>__routes`.",
+    "title": "Vite Navigator",
+    "version": "0.0.1"
+  },
+  "components": {
+    "schemas": {
+      "RouteParam": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "description": "Name of the param, which is also the query param that fills it.",
+            "type": "string"
+          },
+          "optional": {
+            "description": "`true` when the segment can be left out.",
+            "type": "boolean"
+          },
+          "wildcard": {
+            "description": "`true` when the param matches the rest of the path.",
+            "type": "boolean"
+          }
+        },
+        "required": ["name", "optional", "wildcard"],
+        "type": "object"
+      },
+      "NavigatorRoute": {
+        "additionalProperties": false,
+        "properties": {
+          "file": {
+            "description": "Route file, relative to the Vite root, with forward slashes.",
+            "type": "string"
+          },
+          "params": {
+            "description": "The params of the pattern, in path order.",
+            "items": {
+              "$ref": "#/components/schemas/RouteParam"
+            },
+            "type": "array"
+          },
+          "path": {
+            "description": "Route pattern, such as `/users/:id`.",
+            "type": "string"
+          }
+        },
+        "required": ["file", "params", "path"],
+        "type": "object"
+      },
+      "RouteListing": {
+        "additionalProperties": false,
+        "properties": {
+          "routes": {
+            "description": "Each page route, in scan order.",
+            "items": {
+              "$ref": "#/components/schemas/NavigatorRoute"
+            },
+            "type": "array"
+          }
+        },
+        "required": ["routes"],
+        "type": "object"
+      },
+      "Navigation": {
+        "additionalProperties": false,
+        "properties": {
+          "clients": {
+            "description": "The number of open pages that received the event.",
+            "type": "integer"
+          },
+          "href": {
+            "description": "The path with the Vite `base` in front: what a page navigates to.",
+            "type": "string"
+          },
+          "path": {
+            "description": "The route pattern with its params filled.",
+            "type": "string"
+          }
+        },
+        "required": ["clients", "href", "path"],
+        "type": "object"
+      },
+      "Reload": {
+        "additionalProperties": false,
+        "properties": {
+          "clients": {
+            "description": "The number of open pages that received the event.",
+            "type": "integer"
+          }
+        },
+        "required": ["clients"],
+        "type": "object"
+      },
+      "ApiError": {
+        "additionalProperties": false,
+        "properties": {
+          "error": {
+            "additionalProperties": true,
+            "description": "The code, the message, and any details of the error.",
+            "properties": {
+              "code": {
+                "description": "A stable identifier that a consumer can branch on.",
+                "type": "string"
+              },
+              "message": {
+                "description": "A sentence that tells a person what went wrong.",
+                "type": "string"
+              }
+            },
+            "required": ["code", "message"],
+            "type": "object"
+          }
+        },
+        "required": ["error"],
+        "type": "object"
+      }
+    }
+  },
+  "paths": {
+    "/events": {
+      "get": {
+        "operationId": "events",
+        "summary": "The event stream that the page listener reads.",
+        "tags": ["events"],
+        "description": "A `text/event-stream` of `navigate`, `reload`, and `ping` events. The data of `navigate` is `{ href, path }`.",
+        "responses": {
+          "200": {
+            "description": "The events, until the page closes the stream.",
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/navigate": {
+      "post": {
+        "operationId": "navigate",
+        "summary": "Send every open page to a route.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "file",
+            "required": false,
+            "description": "Route file, absolute or relative to the Vite root. Pass this or `route`."
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "route",
+            "required": false,
+            "description": "Route pattern from the listing, such as `/users/:id`. Pass this or `file`."
+          },
+          {
+            "description": "Query params that fill the dynamic segments of the route, by name: `?route=/users/:id&id=1`.",
+            "explode": true,
+            "in": "query",
+            "name": "params",
+            "required": false,
+            "schema": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            },
+            "style": "form"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Where the pages went, and how many pages there are.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Navigation"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/reload": {
+      "post": {
+        "operationId": "reload",
+        "summary": "Fully reload every open page.",
+        "responses": {
+          "200": {
+            "description": "How many pages reloaded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reload"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/": {
+      "get": {
+        "operationId": "listRoutes",
+        "summary": "List each route file with its pattern and params.",
+        "responses": {
+          "200": {
+            "description": "The routes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RouteListing"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/html": {
+      "get": {
+        "operationId": "getHtml",
+        "summary": "Return the HTML that the server sends for a route.",
+        "description": "For an app that renders in the browser, this is the app shell, not the rendered page. The status is the status of the page.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "file",
+            "required": false,
+            "description": "Route file, absolute or relative to the Vite root. Pass this or `route`."
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "route",
+            "required": false,
+            "description": "Route pattern from the listing, such as `/users/:id`. Pass this or `file`."
+          },
+          {
+            "description": "Query params that fill the dynamic segments of the route, by name: `?route=/users/:id&id=1`.",
+            "explode": true,
+            "in": "query",
+            "name": "params",
+            "required": false,
+            "schema": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            },
+            "style": "form"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The HTML of the page.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
