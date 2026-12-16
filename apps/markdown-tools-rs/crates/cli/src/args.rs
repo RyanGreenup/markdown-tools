@@ -3,6 +3,8 @@
 //! Boilerplate example: use the shape, keep the completions, overhaul for
 //! correctness in the application.
 
+use std::path::PathBuf;
+
 use clap::{ArgAction, Parser, Subcommand, ValueEnum};
 use clap_complete::Shell;
 
@@ -24,32 +26,27 @@ pub(crate) struct Cli {
     #[arg(long, env = TOKEN_ENV, hide_env_values = true, global = true)]
     pub(crate) token: Option<String>,
 
-    /// Output format
-    #[arg(long, value_enum, default_value_t = Format::Text, global = true)]
-    pub(crate) format: Format,
-
     #[command(subcommand)]
     pub(crate) command: Command,
 }
 
-#[derive(Clone, Copy, Debug, ValueEnum)]
-pub(crate) enum Format {
-    Text,
-    Json,
-}
-
+/// What `render` produces.
 #[derive(Clone, Copy, Debug, ValueEnum)]
 pub(crate) enum Target {
+    /// JavaScript with JSX left in place for Solid's compiler
     Javascript,
+    /// HTML (not implemented yet)
     Html,
 }
 
 #[derive(Debug, Subcommand)]
 pub(crate) enum Command {
-    /// Add two numbers
+    /// Render an MDX file, or a built-in sample when no file is given
     Render {
-        /// Output format
+        /// What to render the MDX to
         target: Target,
+        /// Path to the MDX file to render; omit it to render a built-in sample
+        file_path: Option<PathBuf>,
     },
     /// Print shell completions to stdout
     #[command(hide = true)]

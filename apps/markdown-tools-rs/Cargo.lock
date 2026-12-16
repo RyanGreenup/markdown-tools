@@ -180,7 +180,6 @@ dependencies = [
  "clap",
  "clap_complete",
  "markdown_tools",
- "serde_json",
  "workspace_checks",
 ]
 
@@ -458,8 +457,6 @@ version = "0.1.0"
 dependencies = [
  "satteri",
  "satteri-mdxjs",
- "serde",
- "serde_json",
  "thiserror",
  "workspace_checks",
 ]

@@ -23,9 +23,11 @@ workspace_checks = { path = "crates/workspace_checks" }
 anyhow = "1.0.104"
 clap = { version = "4.6.9", features = ["derive", "env"] }
 clap_complete = "4.6.12"
-serde = { version = "1.0.229", features = ["derive"] }
+satteri = "0.2.17"
+satteri-mdxjs = "0.3.17"
 serde_json = "1.0.154"
 tempfile = "3.27.0"
+thiserror = "2.0.21"
 toml = "1.1.8"
 walkdir = "2.5.0"
 

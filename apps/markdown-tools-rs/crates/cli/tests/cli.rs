@@ -2,8 +2,6 @@
 
 use std::process::{Command, Output};
 
-use markdown_tools::{Sum, add};
-
 /// Name of the binary under test.
 const NAME: &str = "markdown-tools";
 
@@ -23,25 +21,43 @@ fn stderr(output: &Output) -> String {
 }
 
 #[test]
-fn add_prints_the_sum() {
-    let output = cli(&["add", "2", "3"]);
+fn render_javascript_prints_solid_jsx() {
+    let output = cli(&["render", "javascript"]);
     assert!(output.status.success(), "{}", stderr(&output));
-    assert_eq!(stdout(&output), "5\n");
+    let js = stdout(&output);
+    assert!(js.contains("@jsxImportSource solid-js"), "{js}");
+    assert!(js.contains("<div class=\"note\">"), "{js}");
+    assert!(js.contains("export default MDXContent"), "{js}");
 }
 
 #[test]
-fn add_prints_the_sum_as_json() {
-    let output = cli(&["add", "2", "3", "--format", "json"]);
+fn render_javascript_reads_the_given_file() {
+    let path = std::env::temp_dir().join(format!("markdown-tools-{}.mdx", std::process::id()));
+    std::fs::write(&path, "<span class=\"from-file\">x</span>\n").unwrap();
+    let output = cli(&["render", "javascript", path.to_str().unwrap()]);
+    std::fs::remove_file(&path).unwrap();
     assert!(output.status.success(), "{}", stderr(&output));
-    let sum: Sum = serde_json::from_str(&stdout(&output)).unwrap();
-    assert_eq!(sum, add(2, 3));
+    let js = stdout(&output);
+    assert!(js.contains("<span class=\"from-file\">"), "{js}");
+    assert!(!js.contains("Counter"), "{js}");
 }
 
 #[test]
-fn add_rejects_a_non_number() {
-    let output = cli(&["add", "2", "three"]);
+fn render_reports_a_missing_file() {
+    let output = cli(&["render", "javascript", "does-not-exist.mdx"]);
+    assert!(!output.status.success());
+    assert!(
+        stderr(&output).contains("unable to read does-not-exist.mdx"),
+        "{}",
+        stderr(&output)
+    );
+}
+
+#[test]
+fn render_rejects_an_unknown_target() {
+    let output = cli(&["render", "pdf"]);
     assert_eq!(output.status.code(), Some(2));
-    assert!(stderr(&output).contains("invalid value 'three'"));
+    assert!(stderr(&output).contains("invalid value 'pdf'"));
 }
 
 #[test]

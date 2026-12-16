@@ -42,3 +42,21 @@ pub enum Error {
     #[error("unable to compile mdx to js: {0}")]
     Compile(String),
 }
+
+#[cfg(test)]
+mod tests {
+    use super::render;
+
+    #[test]
+    fn keeps_jsx_and_html_attribute_names() {
+        let js = render("<div class=\"note\">hi</div>\n").unwrap();
+        assert!(js.contains("@jsxImportSource solid-js"), "{js}");
+        assert!(js.contains("from \"solid-mdx\""), "{js}");
+        assert!(js.contains("<div class=\"note\">"), "{js}");
+    }
+
+    #[test]
+    fn reports_invalid_mdx() {
+        assert!(render("<div>\n").is_err());
+    }
+}
