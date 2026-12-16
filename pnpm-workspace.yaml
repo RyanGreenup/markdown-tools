@@ -1,0 +1,127 @@
+packages:
+  - "apps/*/*"
+  - "apps/markdown-tools-rs"
+  - "packages/*"
+
+# Enforces consistent versions and faster installs
+catalogMode: strict
+# Prunes unused entries from the catalog
+catalogPrune: true
+
+catalog:
+  "@antfu/eslint-config": ^9.5.1
+  "@bomb.sh/tab": ^0.0.22
+  "@eslint/js": ^10.0.1
+  "@oxlint/migrate": ^1.97.0
+  "@oxlint/plugins": ^1.97.0
+  "@stylistic/eslint-plugin": ^5.10.0
+  "@tsconfig/strictest": ^2.0.9
+  "@tailwindcss/node": ^4.3.5
+  "@tailwindcss/oxide": ^4.3.5
+  "@types/node": ^26.6.11
+  "@typescript/native-preview": 7.0.0-dev.20260707.2
+  "@vitest/coverage-v8": ^5.1.2
+  "@vitest/eslint-plugin": ^1.6.28
+  ajv: ^8.20.0
+  bumpp: ^12.3.0
+  citty: ^0.2.2
+  eslint: ^10.16.0
+  eslint-plugin-antfu: ^3.3.2
+  eslint-plugin-command: ^4.0.0
+  eslint-plugin-e18e: npm:@e18e/eslint-plugin@^0.5.1
+  eslint-plugin-eslint-comments: ^3.2.0
+  eslint-plugin-format: ^2.0.1
+  eslint-plugin-import: ^2.32.0
+  eslint-plugin-jest: ^29.17.4
+  eslint-plugin-jsdoc: ^65.7.5
+  eslint-plugin-jsx-a11y: ^6.10.2
+  eslint-plugin-n: ^18.6.0
+  eslint-plugin-perfectionist: ^5.14.0
+  eslint-plugin-promise: ^7.3.0
+  eslint-plugin-regexp: ^3.3.3
+  eslint-plugin-solid: ^0.18.1
+  eslint-plugin-sonarjs: ^4.2.3
+  eslint-plugin-turbo: ^2.11.14
+  eslint-plugin-unicorn: ^78.0.0
+  eslint-plugin-unused-imports: ^4.4.1
+  oxfmt: ^0.72.0
+  oxlint: ^1.97.0
+  oxlint-tsgolint: ^7.0.2009
+  lefthook: 2.3.2
+  tailwindcss: ^4.3.5
+  syncpack: ^15.5.0
+  tsdown: 0.23.1
+  turbo: ^2.11.14
+  typescript: ^6.0.3
+  typescript-eslint: ^8.75.0
+  vite: ^8.4.2
+  vitest: ^5.1.2
+  dependency-cruiser: ^18.9.1
+  "@solidjs/web": ^2.0.5
+  "@solidjs/compiler": 2.0.4
+  rolldown: 1.4.0
+  filesystem-routing: 0.5.0
+  "@fastify/swagger": ^9.10.0
+  fastify: 5.12.9
+  orval: ^8.53.0
+  "@astrojs/starlight": ^0.43.3
+  astro: ^7.3.6
+  sharp: ^0.35.3
+catalogs:
+  # OpenTUI's Solid compiler and runtime must use the same version.
+  tui:
+    "@types/node": ^26.6.11
+    bumpp: ^11.1.0
+    eslint: ^10.16.0
+    eslint-plugin-command: ^3.5.2
+    eslint-plugin-perfectionist: ^5.14.0
+    eslint-plugin-regexp: ^3.3.3
+    eslint-plugin-solid: ^0.14.5
+    eslint-plugin-sonarjs: ^4.2.3
+    eslint-plugin-turbo: ^2.11.14
+    oxfmt: ^0.57.0
+    oxlint: ^1.72.0
+    oxlint-tsgolint: ^0.24.0
+    tsdown: ^0.22.3
+    vitest: ^4.1.9
+  tui-lib:
+    typescript: ^7.0.2
+  # Solid 2.0 and the packages that track it release in lockstep.
+  solid2:
+    "@solidjs/web": ^2.0.5
+    solid-js: ^2.0.5
+
+allowBuilds:
+  lefthook: true
+  esbuild: true
+  # Only builds Windows installers (Squirrel); not needed for Linux targets.
+  electron-winstaller: false
+
+minimumReleaseAgeExclude:
+  # Temporary, for the Solid 2.0 prerelease cycle (lockstep releases).
+  - solid-js
+  - "@solidjs/*"
+  - "@tanstack/solid-router@2.0.0-rc.11"
+  - "@turbo/darwin-64@2.11.5"
+  - "@turbo/darwin-arm64@2.11.5"
+  - "@turbo/linux-64@2.11.5"
+  - "@turbo/linux-arm64@2.11.5"
+  - "@turbo/windows-64@2.11.5"
+  - "@turbo/windows-arm64@2.11.5"
+  - turbo@2.11.5
+  - "@ui-sdk/core@0.1.0-beta.25"
+  - "@ui-sdk/solid@0.1.0-beta.25"
+
+peerDependencyRules:
+  allowedVersions:
+    eslint: "10"
+permissions:
+  "@solidjs/web":
+    skills: true
+  solid-js:
+    skills: true
+
+skills:
+  dirs:
+    - .claude/skills
+    - .agents/skills
