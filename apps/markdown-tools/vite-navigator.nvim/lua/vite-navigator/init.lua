@@ -19,7 +19,8 @@ end
 
 ---@param opts? vite-navigator.Config
 function M.setup(opts)
-  require("vite-navigator.config").setup(opts)
+  local options = require("vite-navigator.config").setup(opts)
+  require("vite-navigator.autostart").apply(options.autostart)
 end
 
 ---Start the Vite server of the app, and make its pages follow the current buffer.

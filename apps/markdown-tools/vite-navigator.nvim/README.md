@@ -22,11 +22,8 @@ With lazy.nvim:
 ```lua
 {
   dir = "/path/to/apps/markdown-tools/vite-navigator.nvim",
-  cmd = "ViteNavigator",
-  keys = {
-    { "<leader>vt", "<Plug>(ViteNavigatorToggle)", desc = "Toggle Vite navigator" },
-    { "<leader>vo", "<Plug>(ViteNavigatorOpen)", desc = "Open Vite app" },
-  },
+  event = "VeryLazy",
+  opts = {},
 }
 ```
 
@@ -55,10 +52,15 @@ require("vite-navigator").setup({
   root_markers = { "vite.config.ts", "vite.config.js", "vite.config.mts", "vite.config.mjs" },
   -- Open the app in the browser when a server that the plugin started is ready.
   open_browser = true,
+  -- Start the server of an app when you first enter one of its files.
+  autostart = false,
   -- What the prompt for the URL of a running server suggests.
   attach_url = "http://localhost:5173/",
 })
 ```
+
+With `autostart`, each app is started once in a session, so a server that you
+stop stays stopped.
 
 `:checkhealth vite-navigator` checks that the CLI runs. `:help vite-navigator`
 has the full reference.

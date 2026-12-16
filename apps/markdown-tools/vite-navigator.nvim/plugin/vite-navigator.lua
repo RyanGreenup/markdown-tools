@@ -28,3 +28,6 @@ end, { desc = "Toggle the Vite server that follows this buffer" })
 vim.keymap.set("n", "<Plug>(ViteNavigatorOpen)", function()
   require("vite-navigator").open()
 end, { desc = "Open the Vite app of this buffer in the browser" })
+
+-- Apply the defaults, so that the plugin works without a call to setup().
+require("vite-navigator").setup(require("vite-navigator.config").options)

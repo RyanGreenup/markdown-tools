@@ -48,10 +48,15 @@ The plugin works without a call to `setup()`. Call it to change a default: >lua
     -- Open the app in the browser when a server that the plugin started is
     -- ready.
     open_browser = true,
+    -- Start the server of an app when you first enter one of its files.
+    autostart = false,
     -- What the prompt of `:ViteNavigator attach` suggests.
     attach_url = "http://localhost:5173/",
   })
 <
+With `autostart`, each app is started once in a session. A server that you
+stop stays stopped.
+
 ==============================================================================
 4. COMMANDS                                          *vite-navigator-commands*
 

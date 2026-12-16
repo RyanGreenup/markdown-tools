@@ -224,6 +224,30 @@ T["attach"]["is undone by its toggle, which leaves the server alone"] = function
   eq(child.lua_get([[pcall(vim.api.nvim_get_autocmds, { group = "ViteNavigator" })]]), false)
 end
 
+T["autostart"] = new_set()
+
+T["autostart"]["starts the server of an app once"] = function()
+  child.lua([[
+    local options = vim.deepcopy(require("vite-navigator.config").options)
+    options.autostart = true
+    require("vite-navigator").setup(options)
+  ]])
+  child.cmd("edit " .. vim.fn.fnameescape(in_app("src/routes/index.js")))
+  wait_for("#_G.opened == 1")
+  child.cmd("ViteNavigator stop")
+  child.cmd("edit " .. vim.fn.fnameescape(in_app("src/routes/about.js")))
+  child.lua("vim.wait(200)")
+
+  eq(child.lua_get([[require("vite-navigator.server").any()]]), false)
+end
+
+T["autostart"]["is off by default"] = function()
+  child.cmd("edit " .. vim.fn.fnameescape(in_app("src/routes/index.js")))
+  child.lua("vim.wait(200)")
+
+  eq(child.lua_get([[require("vite-navigator.server").any()]]), false)
+end
+
 T["command"] = new_set()
 
 T["command"]["completes its actions and rejects others"] = function()

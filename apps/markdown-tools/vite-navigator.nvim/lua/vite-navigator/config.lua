@@ -8,11 +8,13 @@ local sibling_cli = vim.fs.normalize(vim.fs.joinpath(plugin_root, "..", "vite-na
 ---@field cmd? string[] Command that runs the vite-navigator CLI
 ---@field root_markers? string[] Files that mark the root of a Vite app
 ---@field open_browser? boolean Open the app in the browser when a server that the plugin started is ready
+---@field autostart? boolean Start the server of an app when you first enter one of its files
 ---@field attach_url? string What the prompt for the URL of a running server suggests
 local defaults = {
   cmd = { "node", sibling_cli },
   root_markers = { "vite.config.ts", "vite.config.js", "vite.config.mts", "vite.config.mjs" },
   open_browser = true,
+  autostart = false,
   attach_url = "http://localhost:5173/",
 }
 
@@ -27,6 +29,7 @@ function M.setup(opts)
   vim.validate("opts.cmd", opts.cmd, "table", true)
   vim.validate("opts.root_markers", opts.root_markers, "table", true)
   vim.validate("opts.open_browser", opts.open_browser, "boolean", true)
+  vim.validate("opts.autostart", opts.autostart, "boolean", true)
   vim.validate("opts.attach_url", opts.attach_url, "string", true)
   M.options = vim.tbl_deep_extend("force", {}, defaults, opts)
   return M.options
