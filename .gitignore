@@ -24,3 +24,4 @@ __pycache__
 .turbo
 .vscode
 .playwright-mcp
+.aider*

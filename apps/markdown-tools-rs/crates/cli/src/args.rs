@@ -3,8 +3,6 @@
 //! Boilerplate example: use the shape, keep the completions, overhaul for
 //! correctness in the application.
 
-use std::path::PathBuf;
-
 use clap::{ArgAction, Parser, Subcommand, ValueEnum};
 use clap_complete::Shell;
 
@@ -40,6 +38,7 @@ pub(crate) enum Format {
     Json,
 }
 
+#[derive(Clone, Copy, Debug, ValueEnum)]
 pub(crate) enum Target {
     Javascript,
     Html,

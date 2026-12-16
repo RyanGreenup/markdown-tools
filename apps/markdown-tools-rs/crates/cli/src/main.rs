@@ -4,15 +4,13 @@
 //! `markdown_tools` library and prints the result.
 
 mod args;
+use anyhow::Result;
 
 use std::io;
 
-use anyhow::Result;
 use clap::{CommandFactory, Parser};
 
-use markdown_tools::add;
-
-use crate::args::{Cli, Command, Format};
+use crate::args::{Cli, Command};
 
 use self::args::Target;
 
@@ -22,7 +20,17 @@ fn main() -> Result<()> {
     match cli.command {
         Command::Render { target } => match target {
             Target::Javascript => {
-                todo!()
+                let source = r#"import { Counter } from "./Counter";
+
+# Hello from Sätteri
+
+<Counter start={2} />
+
+<div class="note">hi</div>
+"#;
+
+                let js = markdown_tools::render(source)?;
+                println!("{js}");
             }
             Target::Html => todo!(),
         },
