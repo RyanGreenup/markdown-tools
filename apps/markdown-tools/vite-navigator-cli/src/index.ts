@@ -14,6 +14,7 @@ import {
 import { defineCommand, runMain } from "citty";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
+import { access, readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import path from "node:path";
 
@@ -162,6 +163,96 @@ const reload = defineCommand({
   },
 });
 
+/** The config files that make a directory the root of an Astro site. */
+const ASTRO_CONFIGS = ["mjs", "ts", "js", "mts"].map(
+  (extension) => `astro.config.${extension}`,
+);
+
+/**
+ * Tell whether a directory is the root of an Astro site.
+ *
+ * @param root - The root of the app.
+ * @returns `true` when the directory has an Astro config.
+ */
+const isAstro = async (root: string): Promise<boolean> => {
+  const found = await Promise.all(
+    ASTRO_CONFIGS.map(async (config) => {
+      try {
+        await access(path.join(root, config));
+
+        return true;
+      } catch {
+        return false;
+      }
+    }),
+  );
+
+  return found.includes(true);
+};
+
+/**
+ * Build the command that starts the dev server that the app installed.
+ *
+ * An Astro site starts with `astro dev`, and any other app with `vite`.
+ *
+ * @param root - The root of the app.
+ * @param preview - `true` to serve the built app with `vite preview`.
+ * @returns The script and its args, without the port.
+ * @throws {Error} When the app has not installed its dev server.
+ */
+const serverCommand = async (
+  root: string,
+  preview: boolean,
+): Promise<string[]> => {
+  // Run the server that the app installed, not one of this package.
+  const { resolve } = createRequire(path.join(root, "package.json"));
+  if (await isAstro(root)) {
+    const manifestFile = resolve("astro/package.json");
+    const manifest: unknown = JSON.parse(await readFile(manifestFile, "utf8"));
+    const bin =
+      typeof manifest === "object" && manifest !== null && "bin" in manifest
+        ? manifest.bin
+        : undefined;
+    const script =
+      typeof bin === "object" &&
+      bin !== null &&
+      "astro" in bin &&
+      typeof bin.astro === "string"
+        ? bin.astro
+        : "astro.js";
+
+    return [
+      path.join(path.dirname(manifestFile), script),
+      "dev",
+      "--root",
+      root,
+      // Stay in the foreground and beside any server that already runs:
+      // Astro otherwise detaches when an AI agent started it.
+      "--ignore-lock",
+    ];
+  }
+  const vite = path.dirname(resolve("vite/package.json"));
+
+  return [
+    path.join(vite, "bin/vite.js"),
+    ...(preview ? ["preview"] : []),
+    root,
+    "--strictPort",
+  ];
+};
+
+/**
+ * Tell whether an IPC message holds the URLs that the plugin sends.
+ *
+ * @param message - A message from the dev server.
+ * @returns `true` when the message has an `apiUrl` and a `pageUrl`.
+ */
+const isUrls = (message: unknown): boolean =>
+  typeof message === "object" &&
+  message !== null &&
+  "apiUrl" in message &&
+  "pageUrl" in message;
+
 const serve = defineCommand({
   args: {
     port: {
@@ -176,39 +267,35 @@ const serve = defineCommand({
       type: "boolean",
     },
     root: {
-      description: "Root of the Vite app. Defaults to the working directory.",
+      description: "Root of the app. Defaults to the working directory.",
       required: false,
       type: "positional",
     },
   } as const,
   meta: {
     description:
-      "Start the Vite of the app, and print the URLs of the server as one line of JSON. The Vite config must use the vite-navigator plugin.",
+      "Start the Vite or Astro dev server of the app, and print its URLs as one line of JSON. The config of the app must use vite-navigator.",
     name: "serve",
   },
   run: async ({ args }) => {
     const root = path.resolve(args.root ?? ".");
-    // Run the Vite that the app installed, not one of this package.
-    const vite = createRequire(path.join(root, "package.json")).resolve(
-      "vite/package.json",
-    );
     const child = spawn(
       process.execPath,
-      [
-        path.join(vite, "../bin/vite.js"),
-        ...(args.preview ? ["preview"] : []),
-        root,
-        "--port",
-        args.port,
-        "--strictPort",
-      ],
-      // Stdout is for the URLs only, so the output of Vite goes to stderr.
-      // Over the IPC channel, the plugin sends the URLs once Vite listens.
+      [...(await serverCommand(root, args.preview)), "--port", args.port],
+      // Stdout is for the URLs only, so the output of the server goes to
+      // stderr. Over the IPC channel, the plugin sends the URLs once the
+      // server listens.
       { stdio: ["inherit", process.stderr, "inherit", "ipc"] },
     );
-    child.once("message", (urls) => {
-      console.log(JSON.stringify(urls));
-    });
+    // Astro also sends its own messages over the channel, and it can report
+    // that it listens more than once.
+    const printUrls = (message: unknown): void => {
+      if (isUrls(message)) {
+        console.log(JSON.stringify(message));
+        child.off("message", printUrls);
+      }
+    };
+    child.on("message", printUrls);
     const closed: unknown[] = await once(child, "close");
     // A child that a signal ended has no exit code.
     process.exitCode = typeof closed[0] === "number" ? closed[0] : 1;

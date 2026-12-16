@@ -16,13 +16,13 @@ vite-navigator html --route /about
 vite-navigator reload
 ```
 
-| Command    | Result                                             |
-| ---------- | -------------------------------------------------- |
-| `routes`   | Prints each route file with its pattern and params |
-| `navigate` | Sends every open page to a route                   |
-| `html`     | Prints the HTML that the server sends for a route  |
-| `reload`   | Fully reloads every open page                      |
-| `serve`    | Starts the Vite of the app, and prints its URLs    |
+| Command    | Result                                                |
+| ---------- | ----------------------------------------------------- |
+| `routes`   | Prints each route file with its pattern and params    |
+| `navigate` | Sends every open page to a route                      |
+| `html`     | Prints the HTML that the server sends for a route     |
+| `reload`   | Fully reloads every open page                         |
+| `serve`    | Starts the dev server of the app, and prints its URLs |
 
 These commands take `--url`, the URL of the route API. The default is
 `http://localhost:5173/__routes`.
@@ -32,6 +32,11 @@ These commands take `--url`, the URL of the route API. The default is
 `serve [root]` starts the Vite that the app installed. The Vite config of the
 app must use the `vite-navigator` plugin. Vite listens on a port that the system
 chose, unless you pass `--port`. `--preview` serves the built app.
+
+When the root has an `astro.config.*` file, `serve` starts `astro dev` instead.
+The Astro config must use the `astroNavigator` integration. `serve` passes
+`--ignore-lock`, so the server stays in the foreground and can run beside one
+that you started yourself. `--preview` does not apply to Astro.
 
 When Vite listens, `serve` prints one line of JSON to stdout, and nothing else:
 
