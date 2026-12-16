@@ -1,0 +1,58 @@
+{
+  "$schema": "https://turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    // Cargo only reads sources, manifests, the lockfile and the toolchain
+    // file, plus the tool configs that the just recipes read. Explicit globs
+    // keep target/ out of the hash even without .git.
+    "build": {
+      "inputs": [
+        "crates/**/*.rs",
+        "crates/*/Cargo.toml",
+        "Cargo.toml",
+        "Cargo.lock",
+        "rust-toolchain.toml",
+        "deny.toml",
+        "justfile",
+        ".config/nextest.toml"
+      ],
+      "outputs": ["target/release/markdown-tools"]
+    },
+    "check-types": {
+      "inputs": [
+        "crates/**/*.rs",
+        "crates/*/Cargo.toml",
+        "Cargo.toml",
+        "Cargo.lock",
+        "rust-toolchain.toml",
+        "deny.toml",
+        "justfile",
+        ".config/nextest.toml"
+      ]
+    },
+    "lint": {
+      "inputs": [
+        "crates/**/*.rs",
+        "crates/*/Cargo.toml",
+        "Cargo.toml",
+        "Cargo.lock",
+        "rust-toolchain.toml",
+        "deny.toml",
+        "justfile",
+        ".config/nextest.toml"
+      ]
+    },
+    "test": {
+      "inputs": [
+        "crates/**/*.rs",
+        "crates/*/Cargo.toml",
+        "Cargo.toml",
+        "Cargo.lock",
+        "rust-toolchain.toml",
+        "deny.toml",
+        "justfile",
+        ".config/nextest.toml"
+      ]
+    }
+  }
+}

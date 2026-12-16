@@ -1,0 +1,16 @@
+{
+  "name": "@ryangreenup/markdown-tools-rs",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Tools for working with Markdown and MDX (Rust workspace)",
+  "license": "MIT",
+  "author": "Ryan Greenup <ryanxgreenup@gmail.com>",
+  "scripts": {
+    "build": "cargo build --workspace --bins --release --locked",
+    "check-types": "cargo check --workspace --all-targets --locked",
+    "test": "just test",
+    "lint": "just check",
+    "format": "cargo fmt --all",
+    "fix": "just fix"
+  }
+}

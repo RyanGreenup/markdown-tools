@@ -1,0 +1,47 @@
+# See: https://doc.rust-lang.org/cargo/reference/workspaces.html
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+exclude = ["crates/.codemap"]
+# No `default-members`: a plain `cargo test` or `cargo clippy` must cover every
+# member. `cargo run` still finds the one binary in the workspace.
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.97"
+publish = false
+
+# One version per dependency for the whole workspace. Members opt in with
+# `<name>.workspace = true` and add features locally when they need more.
+[workspace.dependencies]
+# Workspace crates
+markdown_tools = { path = "crates/markdown_tools" }
+workspace_checks = { path = "crates/workspace_checks" }
+
+# External crates
+anyhow = "1.0.104"
+clap = { version = "4.6.9", features = ["derive"] }
+clap_complete = "4.6.12"
+satteri = "0.2.17"
+satteri-mdxjs = "0.3.17"
+serde_json = "1.0.154"
+# Not on crates.io and its Rust API has no semver promise, so pin a revision.
+# The default features add Node bindings (N-API) and the TSRX frontend.
+solidjs-compiler = { git = "https://github.com/solidjs/solid", rev = "59c0ad9c1aba1710dd5a9c5b652a743c94b4cc10", default-features = false }
+tempfile = "3.27.0"
+thiserror = "2.0.21"
+toml = "1.1.8"
+walkdir = "2.5.0"
+
+[workspace.lints.rust]
+unreachable_pub = "warn"
+unused_qualifications = "warn"
+missing_debug_implementations = "warn"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+wildcard_imports = "warn"
+module_name_repetitions = "allow"
+must_use_candidate = "allow"

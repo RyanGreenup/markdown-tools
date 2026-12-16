@@ -1,0 +1,6 @@
+/target
+/.turbo/
+*.log
+.agents
+.codemap
+.serena
