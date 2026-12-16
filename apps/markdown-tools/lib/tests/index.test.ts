@@ -3,7 +3,11 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
-import { createStandaloneHtml, renderJsToHtml } from "../src/index.js";
+import {
+  buildTailwindCss,
+  createStandaloneHtml,
+  renderJsToHtml,
+} from "../src/index.js";
 
 vi.setConfig({ testTimeout: 20_000 });
 
@@ -54,6 +58,28 @@ describe("renderJsToHtml", () => {
         source: 'import "./missing";\nexport default () => "";',
       }),
     ).rejects.toThrow(/missing/u);
+  });
+});
+
+describe("buildTailwindCss", () => {
+  it("generates rules only for the utilities that the HTML uses", async () => {
+    const css = await buildTailwindCss({
+      html: '<p class="font-bold not-a-utility">hi</p>',
+    });
+
+    expect(css).toContain(".font-bold");
+    expect(css).not.toContain(".underline");
+    expect(css).not.toContain("not-a-utility");
+  });
+
+  it("compiles a custom stylesheet", async () => {
+    const css = await buildTailwindCss({
+      html: '<p class="text-brand">hi</p>',
+      stylesheet: '@import "tailwindcss"; @theme { --color-brand: #123456; }',
+    });
+
+    expect(css).toContain(".text-brand");
+    expect(css).toContain("#123456");
   });
 });
 
