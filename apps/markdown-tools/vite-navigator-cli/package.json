@@ -1,0 +1,51 @@
+{
+  "name": "@ryangreenup/vite-navigator-cli",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Command line interface for the route API that vite-navigator serves",
+  "license": "MIT",
+  "author": "Ryan Greenup <ryanxgreenup@gmail.com>",
+  "bin": {
+    "vite-navigator-cli": "./dist/index.mjs"
+  },
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "exports": {
+    ".": "./dist/index.mjs",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "dev": "tsdown --watch",
+    "cli": "pnpm run build && node ./dist/index.mjs",
+    "test": "vitest run tests/index.test.ts",
+    "test:e2e": "vitest run tests/index.e2e.test.ts",
+    "check-types": "tsgo --skipLibCheck --noEmit",
+    "format": "oxfmt -c node_modules/@ryangreenup/oxlint-config/oxfmt.json --write .",
+    "lint": "oxlint --type-aware --type-check . && oxfmt -c node_modules/@ryangreenup/oxlint-config/oxfmt.json --check .",
+    "fix": "oxlint --fix --fix-suggestions --type-aware --type-check .",
+    "release": "bumpp",
+    "prepublishOnly": "pnpm run build"
+  },
+  "dependencies": {
+    "@bomb.sh/tab": "catalog:",
+    "@ryangreenup/vite-navigator-client": "workspace:*",
+    "citty": "catalog:"
+  },
+  "devDependencies": {
+    "@ryangreenup/oxlint-config": "workspace:*",
+    "@ryangreenup/typescript-config": "workspace:*",
+    "@ryangreenup/vite-navigator": "workspace:*",
+    "@types/node": "catalog:",
+    "bumpp": "catalog:",
+    "oxfmt": "catalog:",
+    "oxlint": "catalog:",
+    "oxlint-tsgolint": "catalog:",
+    "tsdown": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:"
+  }
+}
