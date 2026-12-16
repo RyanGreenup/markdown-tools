@@ -21,6 +21,13 @@ function M.navigate(api_url, file, on_exit)
   vim.system(command("navigate", file, "--url", api_url), { text = true }, on_exit)
 end
 
+---Ask a server for its routes, which shows that the route API is there.
+---@param api_url string
+---@param on_exit fun(result: vim.SystemCompleted)
+function M.routes(api_url, on_exit)
+  vim.system(command("routes", "--url", api_url), { text = true }, on_exit)
+end
+
 ---@return vim.SystemCompleted
 function M.version()
   return vim.system(command("--version"), { text = true }):wait()

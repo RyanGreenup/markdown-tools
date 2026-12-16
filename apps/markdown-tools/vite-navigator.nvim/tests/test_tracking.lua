@@ -156,10 +156,79 @@ T["stop"]["is what toggle does to a running server"] = function()
   eq(child.lua_get([[require("vite-navigator.server").any()]]), false)
 end
 
+T["attach"] = new_set()
+
+---@param answer string? What the user types at the prompt; nil cancels it
+local function attach_with(answer)
+  child.lua("local answer = ...; vim.ui.input = function(_, on_confirm) on_confirm(answer) end", { answer })
+  child.cmd("edit " .. vim.fn.fnameescape(in_app("src/routes/index.js")))
+  child.cmd("ViteNavigator attach")
+end
+
+T["attach"]["follows the server at the URL that the user gives"] = function()
+  attach_with("http://localhost:9")
+  wait_for(("vim.fn.filereadable(%q) == 1 and #vim.fn.readfile(%q) == 2"):format(log, log))
+
+  eq(navigations(), {
+    "routes --url http://localhost:9/__routes",
+    ("navigate %s --url http://localhost:9/__routes"):format(in_app("src/routes/index.js")),
+  })
+  eq(child.lua_get("_G.notified[1][1]"), "Following http://localhost:9/")
+  eq(child.lua_get("_G.opened"), {})
+end
+
+T["attach"]["accepts the URL of the route API"] = function()
+  attach_with("http://localhost:9/docs/__routes ")
+  wait_for(("vim.fn.filereadable(%q) == 1"):format(log))
+
+  eq(navigations()[1], "routes --url http://localhost:9/docs/__routes")
+end
+
+T["attach"]["suggests the configured URL"] = function()
+  child.lua([[
+    vim.ui.input = function(prompt) _G.suggested = prompt.default end
+    require("vite-navigator").setup({ attach_url = "http://localhost:3000/" })
+  ]])
+  child.cmd("edit " .. vim.fn.fnameescape(in_app("src/routes/index.js")))
+  child.cmd("ViteNavigator attach")
+
+  eq(child.lua_get("_G.suggested"), "http://localhost:3000/")
+end
+
+T["attach"]["follows nothing when the prompt is cancelled"] = function()
+  attach_with(nil)
+  child.lua("vim.wait(200)")
+
+  eq(navigations(), {})
+  eq(child.lua_get([[require("vite-navigator.server").any()]]), false)
+end
+
+T["attach"]["reports a URL that has no route API"] = function()
+  child.lua([[vim.env.FAKE_CLI_ERROR = "Could not reach the route API at http://localhost:9/__routes"]])
+  attach_with("http://localhost:9/")
+  wait_for("#_G.notified == 1")
+
+  eq(child.lua_get("_G.notified[1]"), {
+    "No vite-navigator server at http://localhost:9/\nCould not reach the route API at http://localhost:9/__routes",
+    vim.log.levels.ERROR,
+  })
+  eq(child.lua_get([[require("vite-navigator.server").any()]]), false)
+end
+
+T["attach"]["is undone by its toggle, which leaves the server alone"] = function()
+  attach_with("http://localhost:9/")
+  wait_for("#_G.notified == 1")
+  child.cmd("ViteNavigator toggle_attach")
+
+  eq(child.lua_get([[require("vite-navigator.server").any()]]), false)
+  eq(child.lua_get([[pcall(vim.api.nvim_get_autocmds, { group = "ViteNavigator" })]]), false)
+end
+
 T["command"] = new_set()
 
 T["command"]["completes its actions and rejects others"] = function()
   eq(child.fn.getcompletion("ViteNavigator st", "cmdline"), { "start", "stop" })
+  eq(child.fn.getcompletion("ViteNavigator a", "cmdline"), { "attach" })
   child.cmd("ViteNavigator nonsense")
 
   eq(child.lua_get("_G.notified[1][1]"), "Unknown action: nonsense")

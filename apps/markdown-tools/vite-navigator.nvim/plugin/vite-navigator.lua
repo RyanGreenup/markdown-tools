@@ -3,7 +3,7 @@ if vim.g.loaded_vite_navigator then
 end
 vim.g.loaded_vite_navigator = true
 
-local actions = { "open", "start", "stop", "toggle" }
+local actions = { "attach", "open", "start", "stop", "toggle", "toggle_attach" }
 
 vim.api.nvim_create_user_command("ViteNavigator", function(input)
   if not vim.list_contains(actions, input.args) then

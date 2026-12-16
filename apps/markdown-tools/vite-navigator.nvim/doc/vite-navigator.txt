@@ -18,6 +18,9 @@ vite-navigator.nvim starts the Vite server of the app that holds the current
 buffer. Each time you enter a file of that app, the open pages of the app go
 to the route of the file.
 
+The plugin can also follow a server that you started yourself: it asks for
+the URL and then leaves the server running when you stop.
+
 A file that is not a page is left alone, and so is a page with dynamic
 segments, such as `users/[id].tsx`.
 
@@ -42,8 +45,11 @@ The plugin works without a call to `setup()`. Call it to change a default: >lua
     cmd = { "node", "/path/to/vite-navigator-cli/dist/index.mjs" },
     -- Files that mark the root of a Vite app.
     root_markers = { "vite.config.ts", "vite.config.js", "vite.config.mts", "vite.config.mjs" },
-    -- Open the app in the browser when its server is ready.
+    -- Open the app in the browser when a server that the plugin started is
+    -- ready.
     open_browser = true,
+    -- What the prompt of `:ViteNavigator attach` suggests.
+    attach_url = "http://localhost:5173/",
   })
 <
 ==============================================================================
@@ -52,11 +58,18 @@ The plugin works without a call to `setup()`. Call it to change a default: >lua
                                                               *:ViteNavigator*
 :ViteNavigator start    Start the server of the app of the current buffer, and
                         make its pages follow the buffers that you enter.
-:ViteNavigator stop     Stop that server.
-:ViteNavigator toggle   Start the server, or stop it when it runs.
+:ViteNavigator attach   Ask for the URL of a server that already runs, and
+                        make its pages follow the buffers that you enter. The
+                        URL is that of the app, such as
+                        `http://localhost:5173/`.
+:ViteNavigator stop     Stop the server. A server that you attached to keeps
+                        running: the plugin only stops following it.
+:ViteNavigator toggle   `start`, or `stop` when a server is followed.
+:ViteNavigator toggle_attach
+                        `attach`, or `stop` when a server is followed.
 :ViteNavigator open     Open the app in the browser.
 
-Every server stops when Neovim exits.
+Every server that the plugin started stops when Neovim exits.
 
 ==============================================================================
 5. MAPPINGS                                          *vite-navigator-mappings*
@@ -78,8 +91,11 @@ The plugin maps no keys. Map these yourself: >lua
 Each function takes a buffer number, which defaults to the current buffer.
 
 require("vite-navigator").start({bufnr})              *vite-navigator.start()*
+require("vite-navigator").attach({bufnr})            *vite-navigator.attach()*
 require("vite-navigator").stop({bufnr})                *vite-navigator.stop()*
 require("vite-navigator").toggle({bufnr})            *vite-navigator.toggle()*
+require("vite-navigator").toggle_attach({bufnr})
+                                              *vite-navigator.toggle_attach()*
 require("vite-navigator").open({bufnr})                *vite-navigator.open()*
     `open()` returns the URL of the app, or `nil` when no server is ready.
 

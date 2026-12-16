@@ -32,15 +32,17 @@ With lazy.nvim:
 
 ## Usage
 
-| Command                 | Result                                                    |
-| ----------------------- | --------------------------------------------------------- |
-| `:ViteNavigator start`  | Starts the server, and follows the buffers that you enter |
-| `:ViteNavigator stop`   | Stops the server                                          |
-| `:ViteNavigator toggle` | Starts the server, or stops it when it runs               |
-| `:ViteNavigator open`   | Opens the app in the browser                              |
+| Command                        | Result                                                    |
+| ------------------------------ | --------------------------------------------------------- |
+| `:ViteNavigator toggle`        | Starts a server and follows it, or stops it               |
+| `:ViteNavigator toggle_attach` | Follows a server that you started, or stops following it  |
+| `:ViteNavigator start`         | Starts the server, and follows the buffers that you enter |
+| `:ViteNavigator attach`        | Asks for the URL of a running server, and follows it      |
+| `:ViteNavigator stop`          | Stops the server, or stops following one that you started |
+| `:ViteNavigator open`          | Opens the app in the browser                              |
 
-There is one server for each Vite app, on port 0. Every server stops when Neovim
-exits.
+There is one server for each Vite app. A server that the plugin starts listens
+on a port that the system chose, and stops when Neovim exits.
 
 ## Configuration
 
@@ -51,7 +53,10 @@ require("vite-navigator").setup({
   -- Command that runs the CLI. The default is the build beside this plugin.
   cmd = { "node", ".../vite-navigator-cli/dist/index.mjs" },
   root_markers = { "vite.config.ts", "vite.config.js", "vite.config.mts", "vite.config.mjs" },
+  -- Open the app in the browser when a server that the plugin started is ready.
   open_browser = true,
+  -- What the prompt for the URL of a running server suggests.
+  attach_url = "http://localhost:5173/",
 })
 ```
 

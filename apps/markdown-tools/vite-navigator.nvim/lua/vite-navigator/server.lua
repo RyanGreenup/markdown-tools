@@ -8,7 +8,7 @@ local M = {}
 ---@field pageUrl string
 
 ---@class vite-navigator.Server
----@field job? vim.SystemObj
+---@field job? vim.SystemObj Absent for a server that someone else started
 ---@field urls? vite-navigator.Urls Known once the server listens
 ---@field stdout string Stdout so far, because the first line can arrive in pieces
 ---@field stopping boolean
@@ -72,6 +72,13 @@ function M.start(root, handlers)
   return true
 end
 
+---Follow a server that already runs. Stopping it later only forgets it.
+---@param root string
+---@param urls vite-navigator.Urls
+function M.attach(root, urls)
+  servers[root] = { urls = urls, stdout = "", stopping = false }
+end
+
 ---@param root string
 function M.stop(root)
   local server = servers[root]
@@ -80,8 +87,10 @@ function M.stop(root)
   end
   server.stopping = true
   servers[root] = nil
-  -- Vite stops by itself when the CLI that started it goes away.
-  server.job:kill("sigterm")
+  if server.job then
+    -- Vite stops by itself when the CLI that started it goes away.
+    server.job:kill("sigterm")
+  end
 end
 
 function M.stop_all()
