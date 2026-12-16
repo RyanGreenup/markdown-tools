@@ -1,0 +1,16 @@
+{
+  "extends": "@ryangreenup/typescript-config/solid-vite-app.json",
+  "compilerOptions": {
+    // Solid 2.0 moved the JSX runtime from solid-js to @solidjs/web
+    "jsxImportSource": "@solidjs/web",
+    // TanStack route modules rely on inferred types, and an app emits no
+    // declarations
+    "isolatedDeclarations": false,
+    "declaration": false,
+    "declarationMap": false,
+    "paths": {
+      "~/*": ["./src/*"]
+    }
+  },
+  "include": ["src", "electron", "*.config.ts", "vitest-setup.ts"]
+}

@@ -1,0 +1,27 @@
+min_version: 2.1.14
+no_tty: true
+glob_matcher: doublestar
+
+pre-commit:
+  piped: true
+  exclude: ["**/.codemap/**"]
+  jobs:
+    - name: whitespace
+      run: git diff --cached --check -- ':(exclude,glob)**/.codemap/**'
+    - name: formatting
+      glob: "**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts,json,jsonc,yml,yaml,md,mdx,css,scss,html}"
+      run:
+        pnpm exec oxfmt -c packages/oxlint-config/oxfmt.json --write
+        --no-error-on-unmatched-pattern {staged_files}
+      stage_fixed: true
+    - name: rustfmt
+      root: apps/markdown-tools-rs/
+      glob: "**/*.rs"
+      run: cargo fmt --all
+      stage_fixed: true
+
+pre-push:
+  exclude: ["**/.codemap/**"]
+  jobs:
+    - name: workspace-checks
+      run: pnpm run check

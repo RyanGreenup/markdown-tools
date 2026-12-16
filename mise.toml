@@ -1,0 +1,64 @@
+[settings]
+sops.rops = false # Use the real sops CLI instead of mise's builtin Rust parser
+
+[vars]
+# Set to false to disable CLI building, linking, and completion loading on entry.
+cli_auto_setup = true
+
+[env]
+'_'.file = { path = ".env.yaml" }
+# ```markdown
+# Only use the remote cache (`btrfs` is slow, and filling disk is a costly
+# mistake), see [Turborepo / System environment variables.] [^@64b4672]
+#
+# [Turborepo / System environment variables.]:
+#   https://turborepo.dev/docs/reference/system-environment-variables
+#
+# [^@64b4672]:
+#     System environment variables. (n.d.). Retrieved December 13, 2026, from
+#     https://turborepo.dev/docs/reference/system-environment-variables
+# ```
+# The remote cache itself is configured by TURBO_API, TURBO_TEAM and
+# TURBO_TOKEN in the sops-encrypted .env.yaml.
+TURBO_REMOTE_ONLY = "true"
+TURBO_CACHE = "remote:rw"
+
+[tools]
+age = "latest"
+bun = "latest"
+# The Rust workspace's `lint` and `test` scripts run `just check` and `just test`.
+"cargo:cargo-nextest" = "latest"
+cargo-deny = "latest"
+just = "latest"
+sops = "latest"
+
+# Prepare the CLI once on entry, including when entering a project subdirectory.
+[[hooks.enter]]
+run = '''
+{% if vars.cli_auto_setup %}
+set -e
+cd "{{config_root}}"
+pnpm exec turbo run build --filter='@ryangreenup/markdown-tools-cli...' >&2
+bun link --cwd apps/markdown-tools/cli >&2
+{% endif %}
+'''
+
+[[hooks.enter]]
+shell = "fish"
+script = '{% if vars.cli_auto_setup %}node "{{config_root}}/apps/markdown-tools/cli/dist/index.mjs" complete fish | source{% endif %}'
+
+[[hooks.enter]]
+shell = "bash"
+script = '{% if vars.cli_auto_setup %}source <(node "{{config_root}}/apps/markdown-tools/cli/dist/index.mjs" complete bash){% endif %}'
+
+[[hooks.enter]]
+shell = "zsh"
+script = '''
+{% if vars.cli_auto_setup %}
+if ! (( $+functions[compdef] )); then
+  autoload -Uz compinit
+  compinit
+fi
+source <(node "{{config_root}}/apps/markdown-tools/cli/dist/index.mjs" complete zsh)
+{% endif %}
+'''

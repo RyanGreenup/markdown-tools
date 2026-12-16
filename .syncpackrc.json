@@ -1,0 +1,39 @@
+{
+  "$schema": "https://unpkg.com/syncpack@15.3.3/dist/schema.json",
+  "versionGroups": [
+    {
+      "label": "Internal packages are always consumed through the workspace protocol.",
+      "dependencies": ["@ryangreenup/**"],
+      "dependencyTypes": ["!local"],
+      "pinVersion": "workspace:*"
+    },
+    {
+      "label": "Solid 2.0 packages peer on Solid 2 (the `solid2` catalog), while the TUI kit peers on Solid 1.9, so their solid-js peer ranges cannot agree.",
+      "packages": ["@ryangreenup/color-scheme"],
+      "dependencies": ["solid-js"],
+      "dependencyTypes": ["peer"],
+      "isIgnored": true
+    },
+    {
+      "label": "A peer range is a contract with the package consumer and should be left as wide as described; peers only need to agree with each other.",
+      "dependencyTypes": ["peer"],
+      "preferVersion": "highestSemver"
+    },
+    {
+      "label": "Every other dependency is declared once in the `catalog` block of pnpm-workspace.yaml and consumed with the `catalog:` protocol.",
+      "dependencyTypes": ["prod", "dev"],
+      "policy": "catalog",
+      "severity": {
+        "NotUsingCatalog": "fix",
+        "MissingFromCatalog": "fix"
+      }
+    }
+  ],
+  "updateGroups": [
+    {
+      "label": "Leave TypeScript alone until v7 is released proper.",
+      "dependencies": ["typescript"],
+      "isIgnored": true
+    }
+  ]
+}

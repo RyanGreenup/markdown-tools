@@ -1,0 +1,17 @@
+appId: com.example.markdowntools
+productName: Markdown Tools
+directories:
+  output: release
+files:
+  - out/**
+  - package.json
+  # electron-vite bundles the renderer's dependencies into out/. The main
+  # process and preload import only electron, Node built-ins and the packages
+  # that `bundledDeps` in electron.vite.config.ts bundles. Remove this line if
+  # main or preload starts importing a package that is not bundled.
+  - "!node_modules/**"
+linux:
+  executableName: markdown-tools
+  target:
+    - AppImage
+  category: Development

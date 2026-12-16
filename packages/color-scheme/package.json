@@ -1,0 +1,65 @@
+{
+  "name": "@ryangreenup/color-scheme",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Light, dark and system color scheme for Solid 2.0 web and Electron apps",
+  "license": "MIT",
+  "author": "Ryan Greenup <ryanxgreenup@gmail.com>",
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./dist/index.mjs",
+    "./electron/main": "./dist/electron/main.mjs",
+    "./electron/preload": "./dist/electron/preload.mjs",
+    "./script": "./dist/script.mjs",
+    "./solid": "./dist/solid.mjs",
+    "./vite": "./dist/vite.mjs",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "dev": "tsdown --watch",
+    "test": "vitest run",
+    "check-types": "tsgo --skipLibCheck --noEmit",
+    "format": "oxfmt -c node_modules/@ryangreenup/oxlint-config/oxfmt.json --write .",
+    "lint": "oxlint --type-aware --type-check . && oxfmt -c node_modules/@ryangreenup/oxlint-config/oxfmt.json --check .",
+    "fix": "oxlint --fix --fix-suggestions --type-aware --type-check ."
+  },
+  "dependencies": {
+    "@ui-sdk/core": "catalog:",
+    "@ui-sdk/solid": "catalog:"
+  },
+  "devDependencies": {
+    "@ryangreenup/oxlint-config": "workspace:*",
+    "@ryangreenup/typescript-config": "workspace:*",
+    "@solidjs/web": "catalog:solid2",
+    "@types/node": "catalog:",
+    "@typescript/native-preview": "catalog:",
+    "electron": "catalog:",
+    "oxfmt": "catalog:",
+    "oxlint": "catalog:",
+    "oxlint-tsgolint": "catalog:",
+    "solid-js": "catalog:solid2",
+    "tsdown": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:"
+  },
+  "peerDependencies": {
+    "@solidjs/web": "^2.0.5",
+    "electron": ">=45",
+    "solid-js": "^2.0.5",
+    "vite": ">=8"
+  },
+  "peerDependenciesMeta": {
+    "electron": {
+      "optional": true
+    },
+    "vite": {
+      "optional": true
+    }
+  }
+}
