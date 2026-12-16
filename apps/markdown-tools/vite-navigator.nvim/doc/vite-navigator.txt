@@ -1,0 +1,92 @@
+*vite-navigator.txt*    Make the browser follow the file that is being edited
+
+==============================================================================
+CONTENTS                                             *vite-navigator-contents*
+
+  1. Introduction ........................ |vite-navigator-introduction|
+  2. Requirements ........................ |vite-navigator-requirements|
+  3. Setup ............................... |vite-navigator-setup|
+  4. Commands ............................ |vite-navigator-commands|
+  5. Mappings ............................ |vite-navigator-mappings|
+  6. Lua API ............................. |vite-navigator-api|
+  7. Health .............................. |vite-navigator-health|
+
+==============================================================================
+1. INTRODUCTION                                  *vite-navigator-introduction*
+
+vite-navigator.nvim starts the Vite server of the app that holds the current
+buffer. Each time you enter a file of that app, the open pages of the app go
+to the route of the file.
+
+A file that is not a page is left alone, and so is a page with dynamic
+segments, such as `users/[id].tsx`.
+
+There is one server for each Vite app. The app of a buffer is the nearest
+directory above its file that has a Vite config.
+
+==============================================================================
+2. REQUIREMENTS                                  *vite-navigator-requirements*
+
+- Neovim 0.12 or newer.
+- The vite-navigator CLI. By default the plugin runs the build of the
+  `vite-navigator-cli` package that is beside it in the repository.
+- A Vite app whose config uses the `vite-navigator` plugin.
+
+==============================================================================
+3. SETUP                                                *vite-navigator-setup*
+
+The plugin works without a call to `setup()`. Call it to change a default: >lua
+
+  require("vite-navigator").setup({
+    -- Command that runs the vite-navigator CLI.
+    cmd = { "node", "/path/to/vite-navigator-cli/dist/index.mjs" },
+    -- Files that mark the root of a Vite app.
+    root_markers = { "vite.config.ts", "vite.config.js", "vite.config.mts", "vite.config.mjs" },
+    -- Open the app in the browser when its server is ready.
+    open_browser = true,
+  })
+<
+==============================================================================
+4. COMMANDS                                          *vite-navigator-commands*
+
+                                                              *:ViteNavigator*
+:ViteNavigator start    Start the server of the app of the current buffer, and
+                        make its pages follow the buffers that you enter.
+:ViteNavigator stop     Stop that server.
+:ViteNavigator toggle   Start the server, or stop it when it runs.
+:ViteNavigator open     Open the app in the browser.
+
+Every server stops when Neovim exits.
+
+==============================================================================
+5. MAPPINGS                                          *vite-navigator-mappings*
+
+The plugin maps no keys. Map these yourself: >lua
+
+  vim.keymap.set("n", "<leader>vt", "<Plug>(ViteNavigatorToggle)")
+  vim.keymap.set("n", "<leader>vo", "<Plug>(ViteNavigatorOpen)")
+<
+                                                  *<Plug>(ViteNavigatorToggle)*
+<Plug>(ViteNavigatorToggle)    The same as `:ViteNavigator toggle`.
+
+                                                    *<Plug>(ViteNavigatorOpen)*
+<Plug>(ViteNavigatorOpen)      The same as `:ViteNavigator open`.
+
+==============================================================================
+6. LUA API                                                *vite-navigator-api*
+
+Each function takes a buffer number, which defaults to the current buffer.
+
+require("vite-navigator").start({bufnr})              *vite-navigator.start()*
+require("vite-navigator").stop({bufnr})                *vite-navigator.stop()*
+require("vite-navigator").toggle({bufnr})            *vite-navigator.toggle()*
+require("vite-navigator").open({bufnr})                *vite-navigator.open()*
+    `open()` returns the URL of the app, or `nil` when no server is ready.
+
+==============================================================================
+7. HEALTH                                              *vite-navigator-health*
+
+`:checkhealth vite-navigator` checks the version of Neovim and that the CLI
+runs.
+
+vim:tw=78:ts=8:noet:ft=help:norl:

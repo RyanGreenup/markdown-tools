@@ -1,0 +1,32 @@
+local M = {}
+
+local this_file = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p")
+local plugin_root = vim.fs.dirname(vim.fs.dirname(vim.fs.dirname(this_file)))
+local sibling_cli = vim.fs.normalize(vim.fs.joinpath(plugin_root, "..", "vite-navigator-cli", "dist", "index.mjs"))
+
+---@class vite-navigator.Config
+---@field cmd? string[] Command that runs the vite-navigator CLI
+---@field root_markers? string[] Files that mark the root of a Vite app
+---@field open_browser? boolean Open the app in the browser when its server is ready
+local defaults = {
+  cmd = { "node", sibling_cli },
+  root_markers = { "vite.config.ts", "vite.config.js", "vite.config.mts", "vite.config.mjs" },
+  open_browser = true,
+}
+
+---@type vite-navigator.Config
+M.options = vim.deepcopy(defaults)
+
+---@param opts? vite-navigator.Config
+---@return vite-navigator.Config
+function M.setup(opts)
+  opts = opts or {}
+  vim.validate("opts", opts, "table")
+  vim.validate("opts.cmd", opts.cmd, "table", true)
+  vim.validate("opts.root_markers", opts.root_markers, "table", true)
+  vim.validate("opts.open_browser", opts.open_browser, "boolean", true)
+  M.options = vim.tbl_deep_extend("force", {}, defaults, opts)
+  return M.options
+end
+
+return M
