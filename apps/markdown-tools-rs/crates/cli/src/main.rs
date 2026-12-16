@@ -14,18 +14,18 @@ use markdown_tools::add;
 
 use crate::args::{Cli, Command, Format};
 
+use self::args::Target;
+
 fn main() -> Result<()> {
     let cli = Cli::parse();
     let _ = (cli.git_dir, cli.verbose, cli.token);
     match cli.command {
-        Command::Add { a, b } => {
-            let sum = add(a, b);
-            match cli.format {
-                Format::Text => println!("{}", sum.total),
-                Format::Json => println!("{}", serde_json::to_string(&sum)?),
+        Command::Render { target } => match target {
+            Target::Javascript => {
+                todo!()
             }
-        }
-        Command::Push { dir: _, quiet: _ } => todo!(),
+            Target::Html => todo!(),
+        },
         Command::Completions { shell } => {
             clap_complete::generate(
                 shell,

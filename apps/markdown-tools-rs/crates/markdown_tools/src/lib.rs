@@ -8,7 +8,9 @@
 //! `service`.
 
 mod domain;
+mod render_mdx_to_js;
 mod service;
 
 pub use crate::domain::Sum;
 pub use crate::service::add;
+pub use render_mdx_to_js::render;

@@ -40,23 +40,17 @@ pub(crate) enum Format {
     Json,
 }
 
+pub(crate) enum Target {
+    Javascript,
+    Html,
+}
+
 #[derive(Debug, Subcommand)]
 pub(crate) enum Command {
     /// Add two numbers
-    Add {
-        /// First number
-        a: u64,
-        /// Second number
-        b: u64,
-    },
-    /// Push to a remote
-    Push {
-        /// Directory to push
-        dir: PathBuf,
-
-        /// Suppress output
-        #[arg(short, long)]
-        quiet: bool,
+    Render {
+        /// Output format
+        target: Target,
     },
     /// Print shell completions to stdout
     #[command(hide = true)]
