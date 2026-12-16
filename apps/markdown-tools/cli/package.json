@@ -35,6 +35,7 @@
     "citty": "catalog:"
   },
   "devDependencies": {
+    "@ryangreenup/markdown-tools-rs": "workspace:*",
     "@ryangreenup/oxlint-config": "workspace:*",
     "@ryangreenup/typescript-config": "workspace:*",
     "@types/node": "catalog:",

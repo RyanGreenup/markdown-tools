@@ -31,6 +31,16 @@ fn render_javascript_prints_solid_jsx() {
 }
 
 #[test]
+fn render_javascript_compiled_prints_solid_ssr_javascript() {
+    let output = cli(&["render", "javascript", "--compiled"]);
+    assert!(output.status.success(), "{}", stderr(&output));
+    let js = stdout(&output);
+    assert!(js.contains("from \"@solidjs/web\""), "{js}");
+    assert!(js.contains("export default MDXContent"), "{js}");
+    assert!(!js.contains("<Counter"), "{js}");
+}
+
+#[test]
 fn render_javascript_reads_the_given_file() {
     let path = std::env::temp_dir().join(format!("markdown-tools-{}.mdx", std::process::id()));
     std::fs::write(&path, "<span class=\"from-file\">x</span>\n").unwrap();
@@ -40,6 +50,22 @@ fn render_javascript_reads_the_given_file() {
     let js = stdout(&output);
     assert!(js.contains("<span class=\"from-file\">"), "{js}");
     assert!(!js.contains("Counter"), "{js}");
+}
+
+/// The MDX page that the TypeScript CLI's end-to-end test renders to HTML from
+/// both kinds of output, so both must keep compiling it.
+#[test]
+fn render_javascript_compiles_the_shared_fixture_both_ways() {
+    let fixture = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../../markdown-tools/cli/tests/fixtures/render/page.mdx"
+    );
+    let jsx = cli(&["render", "javascript", fixture]);
+    assert!(jsx.status.success(), "{}", stderr(&jsx));
+    assert!(stdout(&jsx).contains("<Counter start={2} />"));
+    let compiled = cli(&["render", "javascript", "--compiled", fixture]);
+    assert!(compiled.status.success(), "{}", stderr(&compiled));
+    assert!(stdout(&compiled).contains("Counter({ start: 2 })"));
 }
 
 #[test]

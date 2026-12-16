@@ -1,4 +1,4 @@
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
@@ -8,19 +8,7 @@ import { renderJsToHtml } from "../src/index.js";
 vi.setConfig({ testTimeout: 20_000 });
 
 /** Folder holding the component that the sample imports. */
-let fixtures = "";
-
-beforeAll(async () => {
-  fixtures = await mkdtemp(path.join(tmpdir(), "markdown-tools-test-"));
-  await writeFile(
-    path.join(fixtures, "Counter.jsx"),
-    'export const Counter = (props) => <button type="button">Count: {props.start}</button>;\n',
-  );
-});
-
-afterAll(async () => {
-  await rm(fixtures, { force: true, recursive: true });
-});
+const fixtures = path.join(tmpdir(), `markdown-tools-test-${process.pid}`);
 
 /** What the Rust CLI's `render javascript` prints for its built-in sample. */
 const SAMPLE = `/*@jsxRuntime automatic*/
@@ -39,6 +27,18 @@ export default MDXContent;
 `;
 
 describe("renderJsToHtml", () => {
+  beforeAll(async () => {
+    await mkdir(fixtures, { recursive: true });
+    await writeFile(
+      path.join(fixtures, "Counter.jsx"),
+      'export const Counter = (props) => <button type="button">Count: {props.start}</button>;\n',
+    );
+  });
+
+  afterAll(async () => {
+    await rm(fixtures, { force: true, recursive: true });
+  });
+
   it("renders markdown elements and imported components", async () => {
     const html = await renderJsToHtml({ baseDir: fixtures, source: SAMPLE });
 

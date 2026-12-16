@@ -51,46 +51,47 @@ const findProviderModule = (): string =>
  * @param source - The JavaScript to render.
  * @returns The configured plugin.
  */
-const createRenderPlugin = (contentId: string, source: string): Plugin => ({
-  load: (id) => {
-    if (id === ENTRY_ID) {
-      return [
+const createRenderPlugin = (contentId: string, source: string): Plugin => {
+  const modules = new Map([
+    [contentId, source],
+    [
+      ENTRY_ID,
+      [
         'import { NoHydration, renderToString } from "@solidjs/web";',
         `import Content from ${JSON.stringify(contentId)};`,
         // Static output: without this, dynamic tags carry hydration keys.
         "const page = () => NoHydration({ get children() { return Content({}); } });",
         "export const html = renderToString(page);",
-      ].join("\n");
-    }
+      ].join("\n"),
+    ],
+  ]);
 
-    return id === contentId ? source : null;
-  },
-  name: "markdown-tools:render",
-  resolveId(specifier) {
-    if (specifier === ENTRY_ID || specifier === contentId) {
-      return specifier;
-    }
-    if (specifier === PROVIDER_SOURCE) {
-      return findProviderModule();
-    }
-    if (SOLID_RUNTIME.test(specifier)) {
-      return this.resolve(specifier, import.meta.filename, { skipSelf: true });
-    }
+  return {
+    load: (id) => modules.get(id),
+    name: "markdown-tools:render",
+    async resolveId(specifier) {
+      if (modules.has(specifier)) {
+        return specifier;
+      }
+      if (specifier === PROVIDER_SOURCE) {
+        return findProviderModule();
+      }
 
-    return null;
-  },
-  transform: (code, id) => {
-    if (!JSX_FILE.test(id) || id.includes("node_modules")) {
-      return null;
-    }
+      const resolved = SOLID_RUNTIME.test(specifier)
+        ? await this.resolve(specifier, import.meta.filename, {
+            skipSelf: true,
+          })
+        : undefined;
 
-    return transform(code, {
-      filename: id,
-      generate: "ssr",
-      hydratable: false,
-    }).code;
-  },
-});
+      return resolved;
+    },
+    transform: (code, id) =>
+      JSX_FILE.test(id) && !id.includes("node_modules")
+        ? transform(code, { filename: id, generate: "ssr", hydratable: false })
+            .code
+        : undefined,
+  };
+};
 
 /**
  * Bundle `source` and everything it imports into one self-contained module

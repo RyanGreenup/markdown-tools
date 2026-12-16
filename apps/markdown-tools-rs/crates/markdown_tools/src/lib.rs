@@ -8,4 +8,4 @@
 
 mod render_mdx_to_js;
 
-pub use render_mdx_to_js::{Error, render};
+pub use render_mdx_to_js::{Error, render, render_compiled};

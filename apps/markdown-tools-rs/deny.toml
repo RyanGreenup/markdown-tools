@@ -12,9 +12,17 @@ ignore = []
 
 [licenses]
 # Permissive licenses only. Most crates are dual MIT/Apache-2.0; Unicode-3.0
-# is needed by unicode-ident; LLVM-exception and Zlib by the satteri tree.
+# is needed by unicode-ident; LLVM-exception and Zlib by the satteri tree;
+# BSD-3-Clause by oxc_sourcemap, which Solid's compiler pulls in.
 # Add a license here only when a dependency needs it.
-allow = ["Apache-2.0", "Apache-2.0 WITH LLVM-exception", "MIT", "Unicode-3.0", "Zlib"]
+allow = [
+  "Apache-2.0",
+  "Apache-2.0 WITH LLVM-exception",
+  "BSD-3-Clause",
+  "MIT",
+  "Unicode-3.0",
+  "Zlib",
+]
 confidence-threshold = 0.9
 
 [licenses.private]
@@ -30,3 +38,5 @@ allow-wildcard-paths = true
 [sources]
 unknown-registry = "deny"
 unknown-git = "deny"
+# solidjs-compiler is not published to crates.io.
+allow-git = ["https://github.com/solidjs/solid"]

@@ -1,7 +1,53 @@
 import { spawnSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 
 vi.setConfig({ testTimeout: 10_000 });
+
+/** MDX page, the component it imports and the HTML both must render to. */
+const FIXTURES = path.join(import.meta.dirname, "fixtures/render");
+
+/**
+ * The Rust CLI, which turbo builds first because this package depends on
+ * `@ryangreenup/markdown-tools-rs`.
+ */
+const RUST_CLI = path.join(
+  import.meta.dirname,
+  "../../../markdown-tools-rs/target/release/markdown-tools",
+);
+
+describe("rendering MDX through the Rust CLI and this CLI", () => {
+  it.each([
+    { flags: [], name: "JSX compiled by this CLI" },
+    { flags: ["--compiled"], name: "JSX compiled by the Rust CLI" },
+  ])("renders the fixture to the expected HTML with $name", ({ flags }) => {
+    const javascript = spawnSync(
+      RUST_CLI,
+      ["render", "javascript", ...flags, path.join(FIXTURES, "page.mdx")],
+      { encoding: "utf8" },
+    );
+
+    expect({
+      status: javascript.status,
+      stderr: javascript.stderr,
+    }).toStrictEqual({ status: 0, stderr: "" });
+
+    const html = spawnSync(
+      process.execPath,
+      ["./dist/index.mjs", "render", "--base-dir", FIXTURES],
+      { encoding: "utf8", input: javascript.stdout },
+    );
+
+    expect({ status: html.status, stderr: html.stderr }).toStrictEqual({
+      status: 0,
+      stderr: "",
+    });
+    expect(html.stdout).toBe(
+      readFileSync(path.join(FIXTURES, "expected.html"), "utf8"),
+    );
+  });
+});
 
 describe("cli", () => {
   it("prints the provided message", () => {

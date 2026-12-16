@@ -574,6 +574,9 @@ importers:
         specifier: 'catalog:'
         version: 0.2.2
     devDependencies:
+      '@ryangreenup/markdown-tools-rs':
+        specifier: workspace:*
+        version: link:../../markdown-tools-rs
       '@ryangreenup/oxlint-config':
         specifier: workspace:*
         version: link:../../../packages/oxlint-config

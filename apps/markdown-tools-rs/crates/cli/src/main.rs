@@ -26,7 +26,11 @@ fn main() -> Result<()> {
     let cli = Cli::parse();
     let _ = (cli.git_dir, cli.verbose, cli.token);
     match cli.command {
-        Command::Render { target, file_path } => {
+        Command::Render {
+            target,
+            file_path,
+            compiled,
+        } => {
             let source = match file_path {
                 Some(path) => fs::read_to_string(&path)
                     .with_context(|| format!("unable to read {}", path.display()))?,
@@ -34,7 +38,11 @@ fn main() -> Result<()> {
             };
             match target {
                 Target::Javascript => {
-                    let js = markdown_tools::render(&source)?;
+                    let js = if compiled {
+                        markdown_tools::render_compiled(&source)?
+                    } else {
+                        markdown_tools::render(&source)?
+                    };
                     println!("{js}");
                 }
                 Target::Html => todo!(),

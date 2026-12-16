@@ -47,6 +47,10 @@ pub(crate) enum Command {
         target: Target,
         /// Path to the MDX file to render; omit it to render a built-in sample
         file_path: Option<PathBuf>,
+        /// Compile the JSX with Solid's compiler for server rendering, so the
+        /// JavaScript comes back with no JSX left
+        #[arg(long)]
+        compiled: bool,
     },
     /// Print shell completions to stdout
     #[command(hide = true)]
