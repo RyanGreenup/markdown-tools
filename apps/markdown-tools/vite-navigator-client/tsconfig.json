@@ -1,0 +1,8 @@
+{
+  "extends": "@ryangreenup/typescript-config/node-app.json",
+  "compilerOptions": {
+    // Orval leaves the return types of its URL builders to inference.
+    "isolatedDeclarations": false
+  },
+  "include": ["src", "tests", "orval.config.ts"]
+}
