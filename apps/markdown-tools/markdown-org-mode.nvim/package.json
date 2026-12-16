@@ -1,0 +1,33 @@
+{
+  "name": "markdown-org-mode.nvim",
+  "private": true,
+  "type": "module",
+  "description": "Experimental Org-mode-like Markdown workflow for Neovim.",
+  "dependencies": {
+    "mdast-util-directive": "^3.1.0",
+    "mdast-util-frontmatter": "^2.0.1",
+    "mdast-util-gfm": "^3.1.0",
+    "mdast-util-math": "^3.0.0",
+    "mdast-util-mdx": "^3.0.0",
+    "mdast-util-to-markdown": "^2.1.2",
+    "neverthrow": "^8.2.0",
+    "prettier": "^3.9.6",
+    "satteri": "^0.11.7",
+    "unist-util-visit": "^5.1.0",
+    "vscode-languageserver-protocol": "^3.17.5"
+  },
+  "devDependencies": {
+    "@types/mdast": "^4.0.4",
+    "@types/node": "^22.10.2",
+    "eslint-plugin-neverthrow": "^1.1.4",
+    "oxlint": "^1.76.0",
+    "oxlint-tsgolint": "^7.0.2001",
+    "typescript": "^7.0.2",
+    "vitest": "^4.1.10"
+  },
+  "scripts": {
+    "check": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  }
+}
