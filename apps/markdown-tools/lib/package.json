@@ -26,10 +26,14 @@
     "release": "bumpp",
     "prepublishOnly": "pnpm run build"
   },
-  "dependencies": {},
+  "dependencies": {
+    "@solidjs/web": "catalog:",
+    "solid-js": "catalog:"
+  },
   "devDependencies": {
     "@ryangreenup/oxlint-config": "workspace:*",
     "@ryangreenup/typescript-config": "workspace:*",
+    "@solidjs/compiler": "catalog:",
     "@types/node": "catalog:",
     "@vitest/coverage-v8": "catalog:",
     "bumpp": "catalog:",

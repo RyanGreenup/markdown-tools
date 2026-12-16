@@ -18,6 +18,29 @@ use satteri_mdxjs::{ElementAttributeNameCase, Options};
 /// println!("{js}");
 /// ```
 ///
+/// Which returns:
+///
+/// ```js
+/// /*@jsxRuntime automatic*/
+/// /*@jsxImportSource solid-js*/
+/// import { useMDXComponents as _provideComponents } from "solid-mdx";
+/// function _createMdxContent(props) {
+///     const _components = Object.assign({ h1: "h1" }, _provideComponents(), props.components);
+///     const { Counter } = _components;
+///     if (!Counter) _missingMdxReference("Counter", true);
+///     return <><_components.h1>{"Hello from Sätteri"}</_components.h1>{"\n"}<Counter start={2} />{"\n"}<div class="note">{"hi"}</div></>;
+/// }
+/// function MDXContent(props = {}) {
+///     const { wrapper: MDXLayout } = Object.assign({}, _provideComponents(), props.components);
+///     return MDXLayout ? <MDXLayout {...props}><_createMdxContent {...props} /></MDXLayout> : _createMdxContent(props);
+/// }
+/// export default MDXContent;
+/// function _missingMdxReference(id, component) {
+///     throw new Error("Expected " + (component ? "component" : "object") + " `" + id + "` to be defined: you likely forgot to import, pass, or provide it.");
+/// }
+///
+/// ```
+///
 /// # Errors
 ///
 /// Returns [`Error::Compile`] when satteri cannot compile the MDX source text.
