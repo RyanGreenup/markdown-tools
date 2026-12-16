@@ -227,6 +227,12 @@ catalogs:
     '@stylistic/eslint-plugin':
       specifier: ^5.10.0
       version: 5.10.0
+    '@tailwindcss/node':
+      specifier: ^4.3.5
+      version: 4.3.5
+    '@tailwindcss/oxide':
+      specifier: ^4.3.5
+      version: 4.3.5
     '@tailwindcss/vite':
       specifier: ^4.3.5
       version: 4.3.5
@@ -616,12 +622,21 @@ importers:
       '@solidjs/web':
         specifier: 'catalog:'
         version: 2.0.5(solid-js@2.0.5)
+      '@tailwindcss/node':
+        specifier: 'catalog:'
+        version: 4.3.5
+      '@tailwindcss/oxide':
+        specifier: 'catalog:'
+        version: 4.3.5
       rolldown:
         specifier: 'catalog:'
         version: 1.4.0
       solid-js:
         specifier: catalog:solid2
         version: 2.0.5
+      tailwindcss:
+        specifier: 'catalog:'
+        version: 4.3.5
     devDependencies:
       '@ryangreenup/oxlint-config':
         specifier: workspace:*

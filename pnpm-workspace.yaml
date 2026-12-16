@@ -28,6 +28,8 @@ catalog:
   "@storybook/addon-vitest": ^10.6.2
   "@stylistic/eslint-plugin": ^5.10.0
   "@tsconfig/strictest": ^2.0.9
+  "@tailwindcss/node": ^4.3.5
+  "@tailwindcss/oxide": ^4.3.5
   "@tailwindcss/vite": ^4.3.5
   "@testing-library/jest-dom": ^7.0.0
   "@types/bun": latest
@@ -102,8 +104,8 @@ catalog:
   electron: ^45.6.2
   electron-builder: ^26.18.1
   electron-vite: ^6.0.0
-  '@solidjs/web': ^2.0.5
-  '@solidjs/compiler': 2.0.4
+  "@solidjs/web": ^2.0.5
+  "@solidjs/compiler": 2.0.4
   rolldown: 1.4.0
 catalogs:
   # OpenTUI's Solid compiler and runtime must use the same version.

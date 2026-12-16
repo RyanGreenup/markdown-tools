@@ -3,7 +3,10 @@
 import type { CommandDef } from "citty";
 
 import tab from "@bomb.sh/tab/citty";
-import { renderJsToHtml } from "@ryangreenup/markdown-tools-lib";
+import {
+  buildTailwindCss,
+  renderJsToHtml,
+} from "@ryangreenup/markdown-tools-lib";
 import { defineCommand, runMain } from "citty";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
@@ -48,6 +51,12 @@ const createCliCommand = (): CommandDef =>
               "Directory that relative imports resolve against. Defaults to the file's folder, or the working directory when reading stdin.",
             type: "string",
           } as const,
+          tailwind: {
+            default: false,
+            description:
+              "Put a <style> element before the HTML, holding the Tailwind CSS for the classes it uses.",
+            type: "boolean",
+          } as const,
           file: {
             description:
               "JavaScript compiled from MDX, with Solid JSX left in place. Omit it to read stdin.",
@@ -69,7 +78,11 @@ const createCliCommand = (): CommandDef =>
             args["base-dir"] ??
             (file === undefined ? process.cwd() : path.dirname(file));
 
-          console.log(await renderJsToHtml({ baseDir, source }));
+          const html = await renderJsToHtml({ baseDir, source });
+          if (args.tailwind) {
+            console.log(`<style>${await buildTailwindCss({ html })}</style>`);
+          }
+          console.log(html);
         },
       }),
     },

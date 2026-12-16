@@ -74,6 +74,22 @@ describe("cli", () => {
     expect(stdout.trim()).toBe('<p class="note">hi</p>');
   });
 
+  it("puts the Tailwind CSS for the used classes before the HTML", () => {
+    const { stdout, stderr, status } = spawnSync(
+      process.execPath,
+      ["./dist/index.mjs", "render", "--tailwind"],
+      {
+        encoding: "utf8",
+        input: 'export default () => <p class="font-bold">hi</p>;',
+      },
+    );
+
+    expect({ status, stderr }).toStrictEqual({ status: 0, stderr: "" });
+    expect(stdout).toMatch(/^<style>[^]*\.font-bold[^]*<\/style>\n/u);
+    expect(stdout).not.toContain(".underline");
+    expect(stdout.trimEnd().endsWith('<p class="font-bold">hi</p>')).toBe(true);
+  });
+
   it.each(["bash", "zsh", "fish", "powershell"])(
     "generates a %s completion script",
     (shell) => {

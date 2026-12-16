@@ -30,8 +30,11 @@
   "dependencies": {
     "@solidjs/compiler": "catalog:",
     "@solidjs/web": "catalog:",
+    "@tailwindcss/node": "catalog:",
+    "@tailwindcss/oxide": "catalog:",
     "rolldown": "catalog:",
-    "solid-js": "catalog:solid2"
+    "solid-js": "catalog:solid2",
+    "tailwindcss": "catalog:"
   },
   "devDependencies": {
     "@ryangreenup/oxlint-config": "workspace:*",
