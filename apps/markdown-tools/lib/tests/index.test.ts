@@ -1,0 +1,58 @@
+import { mkdir, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+
+import { renderJsToHtml } from "../src/index.js";
+
+vi.setConfig({ testTimeout: 20_000 });
+
+/** Folder holding the component that the sample imports. */
+const fixtures = path.join(tmpdir(), `markdown-tools-test-${process.pid}`);
+
+/** The STDOUT of Rust CLI's `render javascript` for its built-in sample. */
+const SAMPLE = `/*@jsxRuntime automatic*/
+/*@jsxImportSource solid-js*/
+import { Counter } from "./Counter";
+import { useMDXComponents as _provideComponents } from "solid-mdx";
+function _createMdxContent(props) {
+    const _components = Object.assign({ h1: "h1" }, _provideComponents(), props.components);
+    return <><_components.h1>{"Hello from Sätteri"}</_components.h1>{"\\n"}<Counter start={2} />{"\\n"}<div class="note">{"hi"}</div></>;
+}
+function MDXContent(props = {}) {
+    const { wrapper: MDXLayout } = Object.assign({}, _provideComponents(), props.components);
+    return MDXLayout ? <MDXLayout {...props}><_createMdxContent {...props} /></MDXLayout> : _createMdxContent(props);
+}
+export default MDXContent;
+`;
+
+describe("renderJsToHtml", () => {
+  beforeAll(async () => {
+    await mkdir(fixtures, { recursive: true });
+    await writeFile(
+      path.join(fixtures, "Counter.jsx"),
+      'export const Counter = (props) => <button type="button">Count: {props.start}</button>;\n',
+    );
+  });
+
+  afterAll(async () => {
+    await rm(fixtures, { force: true, recursive: true });
+  });
+
+  it("renders markdown elements and imported components", async () => {
+    const html = await renderJsToHtml({ baseDir: fixtures, source: SAMPLE });
+
+    expect(html).toBe(
+      '<h1>Hello from Sätteri</h1>\n<button type="button">Count: 2</button>\n<div class="note">hi</div>',
+    );
+  });
+
+  it("rejects when an import cannot be resolved", async () => {
+    await expect(
+      renderJsToHtml({
+        baseDir: fixtures,
+        source: 'import "./missing";\nexport default () => "";',
+      }),
+    ).rejects.toThrow(/missing/u);
+  });
+});
