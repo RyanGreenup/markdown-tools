@@ -6,14 +6,23 @@ local sibling_cli = vim.fs.normalize(vim.fs.joinpath(plugin_root, "..", "vite-na
 
 ---@class vite-navigator.Config
 ---@field cmd? string[] Command that runs the vite-navigator CLI
----@field root_markers? string[] Files that mark the root of a Vite app
+---@field root_markers? string[] Files that mark the root of a Vite or Astro app
 ---@field open_browser? boolean Open the app in the browser when a server that the plugin started is ready
 ---@field autostart? boolean Start the server of an app when you first enter one of its files
 ---@field attach_url? string What the prompt for the URL of a running server suggests
 ---@field keys? table<string, string|false> Key for each action; `false` maps none
 local defaults = {
   cmd = { "node", sibling_cli },
-  root_markers = { "vite.config.ts", "vite.config.js", "vite.config.mts", "vite.config.mjs" },
+  root_markers = {
+    "vite.config.ts",
+    "vite.config.js",
+    "vite.config.mts",
+    "vite.config.mjs",
+    "astro.config.mjs",
+    "astro.config.ts",
+    "astro.config.js",
+    "astro.config.mts",
+  },
   open_browser = true,
   autostart = false,
   attach_url = "http://localhost:5173/",

@@ -75,11 +75,22 @@ T["start"]["opens the app and sends its pages to the current file"] = function()
   eq(navigations(), { ("navigate %s --url %s"):format(in_app("src/routes/index.js"), api_url) })
 end
 
+T["start"]["serves an Astro site"] = function()
+  vim.fn.rename(in_app("vite.config.js"), in_app("astro.config.mjs"))
+  vim.fn.mkdir(in_app("src/content/docs"), "p")
+  vim.fn.writefile({}, in_app("src/content/docs/index.mdx"))
+
+  start_at("src/content/docs/index.mdx")
+
+  wait_for(("vim.fn.filereadable(%q) == 1"):format(log))
+  eq(navigations(), { ("navigate %s --url %s"):format(in_app("src/content/docs/index.mdx"), api_url) })
+end
+
 T["start"]["warns and starts nothing outside a Vite app"] = function()
   child.cmd("edit " .. vim.fn.fnameescape(app .. "-elsewhere.js"))
   child.cmd("ViteNavigator start")
 
-  eq(child.lua_get("_G.notified[1][1]"), "This buffer is not in a Vite app.")
+  eq(child.lua_get("_G.notified[1][1]"), "This buffer is not in a Vite or Astro app.")
   eq(child.lua_get([[require("vite-navigator.server").any()]]), false)
 end
 

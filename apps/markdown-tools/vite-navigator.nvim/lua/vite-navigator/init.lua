@@ -5,7 +5,7 @@ local M = {}
 local function app_of(bufnr)
   local app = require("vite-navigator.root").of(bufnr or vim.api.nvim_get_current_buf())
   if not app then
-    require("vite-navigator.notify").warn("This buffer is not in a Vite app.")
+    require("vite-navigator.notify").warn("This buffer is not in a Vite or Astro app.")
   end
   return app
 end
