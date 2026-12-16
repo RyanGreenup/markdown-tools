@@ -1,7 +1,7 @@
 //! Command line entry point for `markdown-tools`.
 //!
-//! This crate stays thin: it parses arguments, calls into the
-//! `markdown_tools` library and prints the result.
+//! This crate only parses arguments, calls into the `markdown_tools` library and
+//! prints the result. No logic.
 
 mod args;
 
@@ -24,7 +24,6 @@ const SAMPLE_MDX: &str = r#"import { Counter } from "./Counter";
 
 fn main() -> Result<()> {
     let cli = Cli::parse();
-    let _ = (cli.git_dir, cli.verbose, cli.token);
     match cli.command {
         Command::Render {
             target,

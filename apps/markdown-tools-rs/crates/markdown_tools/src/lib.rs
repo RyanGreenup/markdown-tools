@@ -1,6 +1,6 @@
 //! Core library for `markdown-tools`.
 //!
-//! All logic lives here so that it can be tested without a process boundary.
+//! All logic is here so that it can be tested without a process boundary.
 //! The `cli` crate only parses arguments and prints results.
 //!
 //! When the crate grows layers, name them `domain` and `service`:

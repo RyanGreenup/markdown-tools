@@ -57,11 +57,10 @@ pub fn render(mdx_source_text: &str) -> Result<String, Error> {
     satteri::compile_mdx(mdx_source_text, &options).map_err(Error::Compile)
 }
 
-/// Render MDX source text to JS that Solid's compiler has already compiled for
-/// server rendering, so no JSX is left.
+/// Render MDX source text to ssr solid-js compiled  JS
 ///
-/// The output imports its runtime helpers from `@solidjs/web`. Components that
-/// the MDX imports are separate modules and still need compiling on their own.
+/// The output imports its runtime helpers from `@solidjs/web`. Components that the
+/// MDX imports are separate modules and still need compiling on their own.
 ///
 /// # Usage
 ///

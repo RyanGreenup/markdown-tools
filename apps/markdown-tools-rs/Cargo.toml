@@ -21,7 +21,7 @@ workspace_checks = { path = "crates/workspace_checks" }
 
 # External crates
 anyhow = "1.0.104"
-clap = { version = "4.6.9", features = ["derive", "env"] }
+clap = { version = "4.6.9", features = ["derive"] }
 clap_complete = "4.6.12"
 satteri = "0.2.17"
 satteri-mdxjs = "0.3.17"
