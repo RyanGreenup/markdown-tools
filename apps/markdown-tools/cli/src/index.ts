@@ -5,6 +5,7 @@ import type { CommandDef } from "citty";
 import tab from "@bomb.sh/tab/citty";
 import {
   buildTailwindCss,
+  createStandaloneHtml,
   renderJsToHtml,
 } from "@ryangreenup/markdown-tools-lib";
 import { defineCommand, runMain } from "citty";
@@ -54,7 +55,13 @@ const createCliCommand = (): CommandDef =>
           tailwind: {
             default: false,
             description:
-              "Put a <style> element before the HTML, holding the Tailwind CSS for the classes it uses.",
+              "Include the Tailwind CSS for the classes that the HTML uses. Implies --standalone.",
+            type: "boolean",
+          } as const,
+          standalone: {
+            default: false,
+            description:
+              "Print a complete HTML document instead of a fragment.",
             type: "boolean",
           } as const,
           file: {
@@ -79,10 +86,13 @@ const createCliCommand = (): CommandDef =>
             (file === undefined ? process.cwd() : path.dirname(file));
 
           const html = await renderJsToHtml({ baseDir, source });
-          if (args.tailwind) {
-            console.log(`<style>${await buildTailwindCss({ html })}</style>`);
+          if (!args.standalone && !args.tailwind) {
+            console.log(html);
+
+            return;
           }
-          console.log(html);
+          const css = args.tailwind ? [await buildTailwindCss({ html })] : [];
+          console.log(createStandaloneHtml({ body: html, css }));
         },
       }),
     },

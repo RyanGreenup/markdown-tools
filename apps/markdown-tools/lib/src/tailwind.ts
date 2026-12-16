@@ -2,11 +2,21 @@ import { compile } from "@tailwindcss/node";
 import { Scanner } from "@tailwindcss/oxide";
 
 interface BuildTailwindCssInput {
-  /** HTML whose class names decide which utilities are generated. */
+  /**
+   * HTML source that determines the tokens to use
+   *
+   * This is the HTML source that Tailwind uses to determine which tokens will have
+   * corresponding CSS generated. If the HTML doesn't have a token (e.g.
+   * `bg-blue-600`) then it won't be in the CSS file.
+   */
   html: string;
   /**
-   * Tailwind entry stylesheet, for a custom theme or plugins. Defaults to
-   * plain `@import "tailwindcss";`.
+   * Tailwind entry stylesheet
+   *
+   *
+   * This is helpful for a custom theme or plugins (e.g. DaisyUI).
+   *
+   * Defaults to the ordinary `@import "tailwindcss";` which sets preflight etc.
    */
   stylesheet?: string;
 }
@@ -14,8 +24,11 @@ interface BuildTailwindCssInput {
 const DEFAULT_STYLESHEET = '@import "tailwindcss";';
 
 /**
- * Generate the Tailwind CSS that `html` needs: the base styles plus one rule
- * for each utility class that appears in it.
+ * Generate Tailwind CSS
+ *
+ * This generates the CSS using tailwind that is required by `html` (and inferred
+ * from). It includes  the base styles plus one rule for each utility class that
+ * appears in it.
  *
  * @param input - The HTML to scan and the stylesheet to compile.
  * @returns The generated CSS.

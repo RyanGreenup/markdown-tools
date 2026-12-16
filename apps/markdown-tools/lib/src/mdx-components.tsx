@@ -3,7 +3,11 @@ import type { Component } from "solid-js";
 
 import { dynamic } from "@solidjs/web";
 
-// MDX hands Markdown elements over as strings ("h1"); Solid needs components.
+/**
+ * MDX passes Markdown elements over as strings ("h1")
+ *
+ * Solid needs components and this list enumerates them to map over.
+ */
 const tags = [
   "a",
   "blockquote",
@@ -36,11 +40,20 @@ const tags = [
   "ul",
 ] as const satisfies readonly (keyof JSX.IntrinsicElements)[];
 
-// One factory per tag, hoisted to module scope because the tag never changes.
+/**
+ * Map of html elements to Solid-JS JSX components
+ *
+ * HTML elements are keys which map to the Solid-JS JSX component, a component is
+ * a function to generate the JS for that HTML element.
+ *
+ * This is module scope because the HTML tags are static.
+ */
 const components = Object.fromEntries(
   tags.map((tag) => [tag, dynamic(() => tag)]),
 );
 
+// any type is sufficient, otherwise we'd hand write the mechanical mapping of
+// element to component which is a bit pointless.
 // oxlint-disable-next-line typescript/no-explicit-any
 export const useMDXComponents = (): Record<string, Component<any>> =>
   components;

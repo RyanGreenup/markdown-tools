@@ -74,7 +74,20 @@ describe("cli", () => {
     expect(stdout.trim()).toBe('<p class="note">hi</p>');
   });
 
-  it("puts the Tailwind CSS for the used classes before the HTML", () => {
+  it("wraps the HTML in a document when asked for a standalone one", () => {
+    const { stdout, stderr, status } = spawnSync(
+      process.execPath,
+      ["./dist/index.mjs", "render", "--standalone"],
+      { encoding: "utf8", input: "export default () => <p>hi</p>;" },
+    );
+
+    expect({ status, stderr }).toStrictEqual({ status: 0, stderr: "" });
+    expect(stdout).toBe(
+      '<!DOCTYPE html>\n<html>\n<head>\n<meta charset="utf-8">\n</head>\n<body>\n<p>hi</p>\n</body>\n</html>\n',
+    );
+  });
+
+  it("puts the Tailwind CSS for the used classes in the document head", () => {
     const { stdout, stderr, status } = spawnSync(
       process.execPath,
       ["./dist/index.mjs", "render", "--tailwind"],
@@ -85,9 +98,11 @@ describe("cli", () => {
     );
 
     expect({ status, stderr }).toStrictEqual({ status: 0, stderr: "" });
-    expect(stdout).toMatch(/^<style>[^]*\.font-bold[^]*<\/style>\n/u);
+    expect(stdout).toMatch(
+      /^<!DOCTYPE html>[^]*<style>[^]*\.font-bold[^]*<\/style>\n<\/head>/u,
+    );
     expect(stdout).not.toContain(".underline");
-    expect(stdout.trimEnd().endsWith('<p class="font-bold">hi</p>')).toBe(true);
+    expect(stdout).toContain('<body>\n<p class="font-bold">hi</p>\n</body>');
   });
 
   it.each(["bash", "zsh", "fish", "powershell"])(

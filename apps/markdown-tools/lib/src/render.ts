@@ -9,9 +9,11 @@ import { rolldown } from "rolldown";
 
 interface RenderJsToHtmlInput {
   /**
-   * Directory that relative imports in `source` resolve against, such as the
-   * folder of the MDX file the JavaScript was compiled from. Defaults to the
-   * working directory.
+   * Directory that relative imports in `source` will resolve from
+   *
+   * Typically the folder of the MDX file the JavaScript was compiled from.
+   *
+   * Defaults to the working directory.
    */
   baseDir?: string;
   /** JavaScript with Solid JSX left in place, whose default export is the page. */
@@ -24,14 +26,15 @@ const ENTRY_ID = "\0markdown-tools:render-entry";
 /** Module that MDX output imports its component provider from. */
 const PROVIDER_SOURCE = "solid-mdx";
 
-/** Packages that must come from this library so only one Solid runtime loads. */
+/** Packages that must come from this library to ensure only Solid runtime loads. */
 const SOLID_RUNTIME = /^(?:solid-js|@solidjs\/)/u;
 
 const JSX_FILE = /\.[jt]sx$/u;
 
 /**
- * Find the component provider module next to this one. It is `.tsx` when
- * running from source and `.mjs` once built.
+ * Returns the module which provides a map from HTML element to JSX component
+ *
+ * Note this is `.tsx` when running from source and `.mjs` once built.
  *
  * @returns Absolute path of the provider module.
  */
@@ -44,8 +47,10 @@ const findProviderModule = (): string =>
   );
 
 /**
- * Build the rolldown plugin that feeds `source` in as a module, points Solid
- * and MDX imports at this library, and compiles JSX for server rendering.
+ * Build the Rolldown plugin which compiles JSX for server rendering.
+ *
+ * The plugin feeds `source` in as a module, points Solid and MDX imports at this
+ * library, and compiles JSX for server rendering.
  *
  * @param contentId - Module id that `source` is loaded under.
  * @param source - The JavaScript to render.
@@ -94,7 +99,9 @@ const createRenderPlugin = (contentId: string, source: string): Plugin => {
 };
 
 /**
- * Bundle `source` and everything it imports into one self-contained module
+ * Bundle `source` and dependents into a module
+ *
+ * This bundles `source` and everything it imports into one self-contained module
  * that exports the rendered page as `html`.
  *
  * @param input - The JavaScript to render and where its imports resolve from.

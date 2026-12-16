@@ -3,14 +3,18 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
-import { buildTailwindCss, renderJsToHtml } from "../src/index.js";
+import {
+  buildTailwindCss,
+  createStandaloneHtml,
+  renderJsToHtml,
+} from "../src/index.js";
 
 vi.setConfig({ testTimeout: 20_000 });
 
 /** Folder holding the component that the sample imports. */
 const fixtures = path.join(tmpdir(), `markdown-tools-test-${process.pid}`);
 
-/** What the Rust CLI's `render javascript` prints for its built-in sample. */
+/** The STDOUT of Rust CLI's `render javascript` for its built-in sample. */
 const SAMPLE = `/*@jsxRuntime automatic*/
 /*@jsxImportSource solid-js*/
 import { Counter } from "./Counter";
@@ -76,5 +80,44 @@ describe("buildTailwindCss", () => {
 
     expect(css).toContain(".text-brand");
     expect(css).toContain("#123456");
+  });
+});
+
+describe("createStandaloneHtml", () => {
+  it("wraps the body in a document with no style element by default", () => {
+    expect(createStandaloneHtml({ body: "<p>hi</p>" })).toBe(
+      [
+        "<!DOCTYPE html>",
+        "<html>",
+        "<head>",
+        '<meta charset="utf-8">',
+        "</head>",
+        "<body>",
+        "<p>hi</p>",
+        "</body>",
+        "</html>",
+      ].join("\n"),
+    );
+  });
+
+  it("joins the CSS sources into one style element in the head", () => {
+    const html = createStandaloneHtml({
+      body: "<p>hi</p>",
+      css: ["body { margin: 0; }", "p { color: red; }"],
+    });
+
+    expect(html).toContain(
+      "<style>\nbody { margin: 0; }\np { color: red; }\n</style>\n</head>",
+    );
+  });
+
+  it("escapes CSS that would end the style element early", () => {
+    const html = createStandaloneHtml({
+      body: "",
+      css: ['p::after { content: "</STYLE><script>"; }'],
+    });
+
+    expect(html).toContain(String.raw`content: "\3C /STYLE><script>";`);
+    expect(html.match(/<\/style>/giu)).toHaveLength(1);
   });
 });
