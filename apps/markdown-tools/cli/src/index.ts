@@ -3,12 +3,16 @@
 import type { CommandDef } from "citty";
 
 import tab from "@bomb.sh/tab/citty";
+import { renderJsToHtml } from "@ryangreenup/markdown-tools-lib";
 import { defineCommand, runMain } from "citty";
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+import { text } from "node:stream/consumers";
 
 const ARG_START_INDEX = 2;
 
 /**
- * Configure a CLI that prints a user-provided message.
+ * Configure the CLI and its subcommands.
  *
  * @returns The configured CLI command definition.
  */
@@ -35,6 +39,37 @@ const createCliCommand = (): CommandDef =>
         },
         run: ({ args }) => {
           console.log(args.message);
+        },
+      }),
+      render: defineCommand({
+        args: {
+          "base-dir": {
+            description:
+              "Directory that relative imports resolve against. Defaults to the file's folder, or the working directory when reading stdin.",
+            type: "string",
+          } as const,
+          file: {
+            description:
+              "JavaScript compiled from MDX, with Solid JSX left in place. Omit it to read stdin.",
+            required: false,
+            type: "positional",
+          } as const,
+        },
+        meta: {
+          description: "Render JavaScript compiled from MDX to HTML.",
+          name: "render",
+        },
+        run: async ({ args }) => {
+          const { file } = args;
+          const source =
+            file === undefined
+              ? await text(process.stdin)
+              : await readFile(file, "utf8");
+          const baseDir =
+            args["base-dir"] ??
+            (file === undefined ? process.cwd() : path.dirname(file));
+
+          console.log(await renderJsToHtml({ baseDir, source }));
         },
       }),
     },

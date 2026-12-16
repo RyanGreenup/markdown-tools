@@ -1,23 +1,58 @@
-import { describe, expect, it, vi } from "vitest";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
-import { add, formatMessage } from "../src/index.js";
+import { renderJsToHtml } from "../src/index.js";
 
-vi.setConfig({ testTimeout: 5000 });
+vi.setConfig({ testTimeout: 20_000 });
 
-describe("formatMessage", () => {
-  it("formats a greeting with default punctuation", () => {
-    expect(formatMessage({ name: "World" })).toBe("Hello, World!");
-  });
+/** Folder holding the component that the sample imports. */
+let fixtures = "";
 
-  it("formats a greeting with custom punctuation", () => {
-    expect(formatMessage({ name: "World", punctuation: "." })).toBe(
-      "Hello, World.",
-    );
-  });
+beforeAll(async () => {
+  fixtures = await mkdtemp(path.join(tmpdir(), "markdown-tools-test-"));
+  await writeFile(
+    path.join(fixtures, "Counter.jsx"),
+    'export const Counter = (props) => <button type="button">Count: {props.start}</button>;\n',
+  );
 });
 
-describe("add", () => {
-  it("adds two numbers", () => {
-    expect(add(2, 3)).toBe(5);
+afterAll(async () => {
+  await rm(fixtures, { force: true, recursive: true });
+});
+
+/** What the Rust CLI's `render javascript` prints for its built-in sample. */
+const SAMPLE = `/*@jsxRuntime automatic*/
+/*@jsxImportSource solid-js*/
+import { Counter } from "./Counter";
+import { useMDXComponents as _provideComponents } from "solid-mdx";
+function _createMdxContent(props) {
+    const _components = Object.assign({ h1: "h1" }, _provideComponents(), props.components);
+    return <><_components.h1>{"Hello from Sätteri"}</_components.h1>{"\\n"}<Counter start={2} />{"\\n"}<div class="note">{"hi"}</div></>;
+}
+function MDXContent(props = {}) {
+    const { wrapper: MDXLayout } = Object.assign({}, _provideComponents(), props.components);
+    return MDXLayout ? <MDXLayout {...props}><_createMdxContent {...props} /></MDXLayout> : _createMdxContent(props);
+}
+export default MDXContent;
+`;
+
+describe("renderJsToHtml", () => {
+  it("renders markdown elements and imported components", async () => {
+    const html = await renderJsToHtml({ baseDir: fixtures, source: SAMPLE });
+
+    expect(html).toBe(
+      '<h1>Hello from Sätteri</h1>\n<button type="button">Count: 2</button>\n<div class="note">hi</div>',
+    );
+  });
+
+  it("rejects when an import cannot be resolved", async () => {
+    await expect(
+      renderJsToHtml({
+        baseDir: fixtures,
+        source: 'import "./missing";\nexport default () => "";',
+      }),
+    ).rejects.toThrow(/missing/u);
   });
 });

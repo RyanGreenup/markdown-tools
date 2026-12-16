@@ -14,6 +14,20 @@ describe("cli", () => {
     expect(stdout.trim()).toBe("hello world");
   });
 
+  it("renders JavaScript from stdin to HTML", () => {
+    const { stdout, stderr, status } = spawnSync(
+      process.execPath,
+      ["./dist/index.mjs", "render"],
+      {
+        encoding: "utf8",
+        input: 'export default () => <p class="note">hi</p>;',
+      },
+    );
+
+    expect({ status, stderr }).toStrictEqual({ status: 0, stderr: "" });
+    expect(stdout.trim()).toBe('<p class="note">hi</p>');
+  });
+
   it.each(["bash", "zsh", "fish", "powershell"])(
     "generates a %s completion script",
     (shell) => {
